@@ -1753,7 +1753,7 @@ body[data-theme="dark"] .library-note{color:#a7abc2!important;border-color:#3438
 <script>
 const API_URL = "https://nexora-ai-backend-v2.mayankhindubro.workers.dev";
 const STREAM_API_URL = "https://nexora-ai-stream.mayankhindubro.workers.dev";
-const CREATOR_IMAGE_URL = "https://gen-aplha.github.io/Nexora-AI/mayank-gupta.jpg";
+const CREATOR_IMAGE_URL = "https://gen-aplha.github.io/Nexora-AI/mayank-profile.webp";
 const NEXORA_OFFICIAL_WEBSITE = "https://gen-aplha.github.io/Nexora-AI/";
 const CREATOR_REPLY = `NEXORA AI was created by **Mayank Gupta**, a 14-year-old school student and developer from India. He is the founder and creator of this independent AI project. He built NEXORA AI to explore technology and make AI more accessible.
 
@@ -2447,7 +2447,7 @@ function inlineMarkdown(value) {
   s = s.replace(/(^|[^*])\*([^*\n]+)\*/g, "$1<em>$2</em>");
   s = s.replace(/(^|[^_])_([^_\n]+)_/g, "$1<em>$2</em>");
   // Only render the fixed, trusted creator-photo URL as an image.
-  s = s.replace(/!\[Mayank Gupta\]\(https:\/\/gen-aplha\.github\.io\/Nexora-AI\/mayank-gupta\.jpg\)/g,
+  s = s.replace(/!\[Mayank Gupta\]\(https:\/\/gen-aplha\.github\.io\/Nexora-AI\/mayank-profile\.webp\)/g,
     '<img class="creator-photo" src="' + CREATOR_IMAGE_URL + '" alt="Mayank Gupta, creator of NEXORA AI" loading="lazy">');
   return s.replace(/\u0000CODE(\d+)\u0000/g, (_, n) => code[Number(n)]);
 }
