@@ -1095,6 +1095,112 @@ html.nexora-splash-seen .nexora-startup{display:none!important}
   outline-offset:2px;
 }
 .side-primary>.side-link[hidden]{display:none!important}
+
+/* NEXORA screenshot-matched composer: final light-theme overrides */
+body[data-theme="light"] .composer-wrap{
+  box-sizing:border-box!important;
+  width:100%!important;
+  padding:8px 0 10px!important;
+  background:transparent!important;
+}
+body[data-theme="light"] .composer{
+  box-sizing:border-box!important;
+  display:flex!important;
+  align-items:center!important;
+  gap:8px!important;
+  width:100%!important;
+  max-width:none!important;
+  min-height:68px!important;
+  margin:0!important;
+  padding:8px 9px 8px 30px!important;
+  border:1px solid #e3e1e8!important;
+  border-radius:999px!important;
+  background:#f4f4f6!important;
+  box-shadow:0 3px 14px rgba(30,30,40,.06)!important;
+}
+body[data-theme="light"] .composer textarea{
+  box-sizing:border-box!important;
+  flex:1 1 auto!important;
+  min-width:0!important;
+  min-height:44px!important;
+  margin:0!important;
+  padding:10px 2px!important;
+  color:#292832!important;
+  font-size:16px!important;
+  font-weight:600!important;
+  line-height:1.4!important;
+}
+body[data-theme="light"] .composer textarea::placeholder{color:#85838d!important;opacity:1!important}
+body[data-theme="light"] .composer .plus-btn,
+body[data-theme="light"] .composer .voice-btn,
+body[data-theme="light"] .composer .send{
+  box-sizing:border-box!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  flex:0 0 42px!important;
+  width:42px!important;
+  height:42px!important;
+  min-width:42px!important;
+  min-height:42px!important;
+  margin:0!important;
+  border-radius:50%!important;
+}
+body[data-theme="light"] .composer .plus-btn{
+  padding:0!important;
+  border:0!important;
+  background:transparent!important;
+  color:#5d5b65!important;
+  font-size:32px!important;
+  font-weight:700!important;
+  line-height:1!important;
+}
+body[data-theme="light"] .composer .voice-btn{
+  padding:0!important;
+  border:0!important;
+  background:transparent!important;
+  color:#62616b!important;
+}
+body[data-theme="light"] .composer .voice-btn svg{width:23px!important;height:23px!important}
+body[data-theme="light"] .composer .send{
+  padding:0!important;
+  border:0!important;
+  background:#24242b!important;
+  color:#fff!important;
+  font-size:25px!important;
+  font-weight:700!important;
+  box-shadow:none!important;
+}
+body[data-theme="light"] .composer:focus-within{
+  border-color:#d7d3df!important;
+  box-shadow:0 3px 14px rgba(30,30,40,.06)!important;
+}
+@media(max-width:680px){
+  body[data-theme="light"] .composer-wrap{padding:8px 0 10px!important}
+  body[data-theme="light"] .composer{
+    width:100%!important;
+    max-width:none!important;
+    min-height:68px!important;
+    padding:8px 9px 8px 30px!important;
+    gap:8px!important;
+  }
+  body[data-theme="light"] .composer .plus-btn,
+  body[data-theme="light"] .composer .voice-btn,
+  body[data-theme="light"] .composer .send{
+    flex-basis:42px!important;width:42px!important;height:42px!important;
+    min-width:42px!important;min-height:42px!important;
+  }
+}
+@media(max-width:380px){
+  body[data-theme="light"] .composer{padding-left:18px!important;gap:5px!important}
+  body[data-theme="light"] .composer .plus-btn,
+  body[data-theme="light"] .composer .voice-btn,
+  body[data-theme="light"] .composer .send{
+    flex-basis:40px!important;width:40px!important;height:40px!important;
+    min-width:40px!important;min-height:40px!important;
+  }
+}
+
 </style>
 
 <style id="nexora-upgrade-styles">
