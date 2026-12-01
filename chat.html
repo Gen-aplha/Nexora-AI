@@ -4804,6 +4804,66 @@ renderHistory();
  .voice-browser-help a{font-size:13px!important}
 }
 
+
+/* NEXORA message composer refresh: consistent sizing and touch targets */
+.composer-wrap{
+  box-sizing:border-box;width:100%;flex:0 0 auto;
+  padding:12px clamp(12px,3vw,28px) max(12px,env(safe-area-inset-bottom));
+}
+.composer{
+  box-sizing:border-box;width:min(100%,790px);min-height:64px;margin:0 auto;
+  display:flex;align-items:center;gap:8px;padding:9px 10px 9px 12px;
+  border:1px solid #dedbe8;border-radius:24px;background:#f4f3f7;
+  box-shadow:0 4px 18px rgba(35,28,68,.07);
+}
+.composer textarea{
+  display:block;box-sizing:border-box;flex:1 1 0;width:100%;min-width:0;
+  min-height:44px;max-height:144px;margin:0;padding:11px 3px;
+  align-self:center;resize:none;overflow-y:auto;border:0!important;
+  outline:0!important;background:transparent!important;color:#252330;
+  font:400 15px/1.45 inherit;line-height:1.45;overflow-wrap:anywhere;
+}
+.composer textarea::placeholder{color:#898695;opacity:1}
+.composer .plus-btn,.composer .voice-btn,.composer .send{
+  box-sizing:border-box;width:42px;height:42px;min-width:42px;min-height:42px;
+  flex:0 0 42px;display:flex;align-items:center;justify-content:center;
+  margin:0;border-radius:50%;touch-action:manipulation;
+}
+.composer .plus-btn{background:transparent;color:#5b5668;font-size:28px}
+.composer .voice-btn{background:transparent;color:#625d70;border:0}
+.composer .voice-btn svg{width:21px;height:21px}
+.composer .send{
+  border:0;background:linear-gradient(135deg,#6845df,#9854ed);
+  color:#fff;font-size:24px;font-weight:650;box-shadow:0 3px 9px rgba(104,69,223,.22)
+}
+.composer .send:disabled{background:#c9c5d2;color:#fff;box-shadow:none;opacity:1}
+.composer:focus-within{border-color:#b9a9ed;box-shadow:0 0 0 3px rgba(118,85,232,.09),0 5px 18px rgba(35,28,68,.07)}
+body[data-theme="dark"] .composer{
+  background:#292a31;border-color:#44434d;box-shadow:0 4px 18px rgba(0,0,0,.18)
+}
+body[data-theme="dark"] .composer textarea{color:#f3f1f8}
+body[data-theme="dark"] .composer textarea::placeholder{color:#aaa6b5}
+body[data-theme="dark"] .composer .plus-btn,
+body[data-theme="dark"] .composer .voice-btn{color:#d3cfdd}
+body[data-theme="dark"] .composer:focus-within{border-color:#7964b5;box-shadow:0 0 0 3px rgba(139,107,232,.13)}
+@media(max-width:680px){
+  .composer-wrap{padding:8px 10px max(10px,env(safe-area-inset-bottom))}
+  .composer{width:100%;min-height:62px;gap:4px;padding:7px 7px 7px 9px;border-radius:22px}
+  .composer textarea{min-height:44px;max-height:120px;padding:10px 2px;font-size:15px}
+  .composer .plus-btn,.composer .voice-btn,.composer .send{
+    width:40px;height:40px;min-width:40px;min-height:40px;flex-basis:40px
+  }
+  .composer .plus-btn{font-size:26px}
+  .composer .send{font-size:22px}
+}
+@media(max-width:360px){
+  .composer{gap:2px;padding-left:6px;padding-right:6px}
+  .composer .plus-btn,.composer .voice-btn,.composer .send{
+    width:36px;height:36px;min-width:36px;min-height:36px;flex-basis:36px
+  }
+  .composer textarea{font-size:14px}
+}
+
 </style>
 
 <script>
