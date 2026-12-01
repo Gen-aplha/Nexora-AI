@@ -85,7 +85,7 @@ Nexora-AI/
 ├── robots.txt
 ├── sitemap.xml
 ├── ANDROID-SETUP.md
-├── mayank-gupta.jpg
+├── mayank-profile.webp
 └── README.md
 ```
 🚀 How to Use
