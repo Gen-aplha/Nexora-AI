@@ -4864,6 +4864,30 @@ body[data-theme="dark"] .composer:focus-within{border-color:#7964b5;box-shadow:0
   .composer textarea{font-size:14px}
 }
 
+
+/* NEXORA Android keyboard-aware composer layout */
+html,body{height:100%;min-height:0}
+.app{
+  height:var(--nx-visible-height,100dvh)!important;
+  min-height:0!important;
+}
+.main{
+  height:var(--nx-visible-height,100dvh)!important;
+  min-height:0!important;
+}
+.chat{min-height:0;flex:1 1 0}
+.composer-wrap{
+  position:relative;z-index:3;flex:0 0 auto;
+  padding-bottom:max(10px,env(safe-area-inset-bottom));
+}
+.composer{width:min(100%,790px);min-width:0}
+@media(max-width:680px){
+  .app,.main{height:var(--nx-visible-height,100dvh)!important;max-height:var(--nx-visible-height,100dvh)!important}
+  .composer-wrap{padding-left:10px;padding-right:10px;padding-top:8px}
+  .composer{width:100%;max-width:none}
+  .chat{min-height:0}
+}
+
 </style>
 
 <script>
@@ -4942,5 +4966,43 @@ body[data-theme="dark"] .composer:focus-within{border-color:#7964b5;box-shadow:0
 <script>
 (()=>{if(!window.__NEXORA_PLUS_REQUEST__)return;const prior=streamBackend;streamBackend=function(payload,onChunk){return prior({...payload,plusFeature:true},onChunk);};})();
 </script>
+
+<script>
+/* Keep the chat and composer inside the actually visible Android viewport when the keyboard opens. */
+(()=>{
+ const root=document.documentElement;
+ const vv=window.visualViewport;
+ let lastHeight=0;
+ const syncVisibleViewport=()=>{
+   const height=Math.round((vv&&vv.height)||window.innerHeight||root.clientHeight);
+   if(height>0&&Math.abs(height-lastHeight)>1){
+     lastHeight=height;
+     root.style.setProperty("--nx-visible-height",height+"px");
+   }
+   if(vv&&Number.isFinite(vv.offsetTop)){
+     root.style.setProperty("--nx-visible-offset",Math.max(0,Math.round(vv.offsetTop))+"px");
+   }
+ };
+ syncVisibleViewport();
+ window.addEventListener("resize",syncVisibleViewport,{passive:true});
+ if(vv){
+   vv.addEventListener("resize",syncVisibleViewport,{passive:true});
+   vv.addEventListener("scroll",syncVisibleViewport,{passive:true});
+ }
+ const input=document.getElementById("messageInput");
+ const chat=document.querySelector(".chat");
+ if(input){
+   input.addEventListener("focus",()=>{
+     syncVisibleViewport();
+     requestAnimationFrame(()=>{
+       syncVisibleViewport();
+       if(chat)chat.scrollTop=chat.scrollHeight;
+     });
+   });
+ }
+ window.addEventListener("orientationchange",()=>setTimeout(syncVisibleViewport,120),{passive:true});
+})();
+</script>
+
 </body>
 </html>
