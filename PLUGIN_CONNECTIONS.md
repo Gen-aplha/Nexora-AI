@@ -36,4 +36,4 @@ For initial testing, configure the OAuth consent screen for testing and add the 
 - OAuth state is random, stored hashed, short-lived and single-use; PKCE is used.
 - Google tokens are encrypted with AES-GCM before they are stored in D1.
 - The browser never receives stored Google access or refresh tokens.
-- Disconnect removes the saved NEXORA connection. Google-side token revocation will be added before the public integration launch.
+- Disconnect attempts to revoke the Google refresh/access token and then removes the saved NEXORA connection.
