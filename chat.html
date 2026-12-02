@@ -1777,13 +1777,7 @@ body[data-theme="dark"] .library-note{color:#a7abc2!important;border-color:#3438
 
 <section class="studio-section" id="videoStudioEdit" hidden><label for="videoEditSource">Source video URL</label><input id="videoEditSource" type="url" inputmode="url" placeholder="https://example.com/your-video.mp4"><label for="videoEditPrompt">Describe the changes you want</label><textarea id="videoEditPrompt" maxlength="1800" placeholder="Give it a cinematic teal look, slower camera movement and vertical framing…"></textarea><div class="notice video-edit-notice">Paste a publicly accessible HTTPS video URL. The model uses the source clip and your edit instructions to create an edited result.</div><button type="button" class="image-generate-btn" id="editVideoBtn" disabled>Video editing unavailable</button><button type="button" class="tool-btn" id="useVideoEditPrompt">Use edit prompt in Create instead</button></section>
 </div></section>
-      <form class="composer" id="chatForm">
-        <button class="plus-btn" id="composerPlus" type="button" aria-label="Add photos, files or create an image" aria-expanded="false">＋</button>
-        <textarea id="messageInput" rows="1" placeholder="Message NEXORA AI" aria-label="Your message"></textarea>
-        <button class="voice-btn" id="voiceBtn" type="button" aria-label="Start voice input" title="Speak your message"><svg class="voice-mic-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="9" y="2.5" width="6" height="12" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.5M8.5 21.5h7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
-        <button class="send" id="sendBtn" type="submit" aria-label="Send message">↑</button>
-      </form>
-      <div class="voice-status" id="voiceStatus" aria-live="polite"></div>
+      <!-- Message composer and its visible voice status removed as requested. -->
       <div class="footnote">NEXORA AI can make mistakes. Check important information.</div>
       <div class="footnote"><a href="privacy.html" style="color:#a99bff;text-decoration:none;">Privacy Policy</a></div>
     </div>
@@ -1908,15 +1902,15 @@ function isCreatorQuestion(text) {
 // Fresh composer elements are connected directly to the chat interface.
 const chat = document.getElementById("chat");
 const welcome = document.getElementById("welcome");
-const form = document.getElementById("chatForm");
-const input = document.getElementById("messageInput");
+const form = document.getElementById("chatForm") || document.createElement("form");
+const input = document.getElementById("messageInput") || document.createElement("textarea");
 const webSearchPluginLaunchBtn = document.getElementById("webSearchPluginLaunchBtn");
 webSearchPluginLaunchBtn?.addEventListener("click", () => {
   input.placeholder = "Type a web search query or paste a webpage link…";
   input.focus();
   document.querySelector(".plugins-overlay.active")?.classList.remove("active");
 });
-const sendBtn = document.getElementById("sendBtn");
+const sendBtn = document.getElementById("sendBtn") || document.createElement("button");
 const sidebar = document.getElementById("sidebar");
 const LOCAL_CHAT_STORAGE_KEY="nexora_chat_sessions_local_v1";
 function loadLocalChatSessions(){try{const value=JSON.parse(localStorage.getItem(LOCAL_CHAT_STORAGE_KEY)||"[]");return Array.isArray(value)?value.filter(item=>item&&typeof item.id==="string"&&Array.isArray(item.messages)):[];}catch(_){return [];}}
@@ -2017,7 +2011,7 @@ async function clearChatHistory(){
 // Voice input uses the browser's Web Speech API when available.
 // Recognition is local to the browser interface; the recognized text is only sent
 // to the existing Cloudflare backend after the user presses Send.
-const composerPlus = document.getElementById("composerPlus");
+const composerPlus = document.getElementById("composerPlus") || document.createElement("button");
 const composerMenu = document.getElementById("composerMenu");
 composerPlus.addEventListener("click", () => {
   if (imageMode) { attachmentInput.click(); return; }
@@ -2324,9 +2318,9 @@ document.getElementById("studioEditRun").addEventListener("click",async() => {
   finally { button.disabled = !studioEditImageData; }
 });
 
-const voiceBtn = document.getElementById("voiceBtn");
+const voiceBtn = document.getElementById("voiceBtn") || document.createElement("button");
 const voiceLanguage = document.getElementById("voiceLanguage");
-const voiceStatus = document.getElementById("voiceStatus");
+const voiceStatus = document.getElementById("voiceStatus") || document.createElement("div");
 
 const voiceOutputSelect = document.getElementById("voiceOutputSelect");
 const voiceRate = document.getElementById("voiceRate");
