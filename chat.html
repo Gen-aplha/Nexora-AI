@@ -1394,6 +1394,24 @@ body[data-theme="dark"] .library-note{color:#a7abc2!important;border-color:#3438
 .composer-wrap > #chatForm.composer #voiceBtn svg{width:15px!important;height:15px!important}
 .composer-wrap > #chatForm.composer #sendBtn{font-size:17px!important;line-height:1!important;border-radius:50%!important}
 
+
+/* Keep the composer inset from both screen edges on mobile. */
+@media(max-width:680px){
+  .composer-wrap{
+    box-sizing:border-box!important;
+    width:100%!important;
+    padding-left:16px!important;
+    padding-right:16px!important;
+  }
+  .composer-wrap > #chatForm.composer{
+    box-sizing:border-box!important;
+    width:100%!important;
+    max-width:none!important;
+    margin-left:auto!important;
+    margin-right:auto!important;
+  }
+}
+
 </style>
   <!-- NEXORA AI official light-theme favicon -->
   <link rel="icon" type="image/png" sizes="512x512" href="/Nexora-AI/nexora-logo-light.png?v=20261127">
