@@ -5146,6 +5146,33 @@ body[data-theme="light"] .composer-wrap .composer .send{font-size:21px!important
   }
 }
 </style>
+<style id="nexora-composer-side-gutters">
+
+/* Final mobile inset override: keep visible side gutters around the composer. */
+@media (max-width:680px){
+  .composer-wrap{
+    display:block!important;
+    box-sizing:border-box!important;
+    width:100%!important;
+    max-width:100%!important;
+    padding-left:20px!important;
+    padding-right:20px!important;
+    margin-left:0!important;
+    margin-right:0!important;
+  }
+  .composer-wrap #chatForm.composer{
+    display:flex!important;
+    box-sizing:border-box!important;
+    width:100%!important;
+    max-width:100%!important;
+    min-width:0!important;
+    margin-left:0!important;
+    margin-right:0!important;
+  }
+}
+
+</style>
+
 
 <script>
 (()=>{
