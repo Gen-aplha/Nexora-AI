@@ -454,7 +454,10 @@ body[data-theme="light"] .history-item{font-size:14px!important;padding:8px 2px!
 
 .plugins-overlay{display:none;position:fixed;z-index:2500;inset:0;background:rgba(7,6,15,.68);backdrop-filter:blur(6px);align-items:center;justify-content:center;padding:14px}.plugins-overlay.open{display:flex}
 .plugins-panel{width:min(100%,820px);max-height:91dvh;overflow:auto;border:1px solid #ded8f2;border-radius:22px;padding:22px;background:#fbfaff;color:#242232;box-shadow:0 24px 90px #0006}
+body[data-theme="dark"] .plugins-panel{background:#1d1a27;color:#f3efff;border-color:#42365c}
+@media(max-width:560px){.plugins-panel{padding:16px;border-radius:18px}.plugins-header h2{font-size:21px}}
 .pdf-assistant-panel{width:min(100%,720px)}
+.pdf-assistant-icon{width:38px;height:38px;display:grid;place-items:center;border-radius:12px;background:#e8f1ff;color:#3874c8;font-size:19px;font-weight:700}
 .pdf-assistant-upload{display:grid;justify-items:center;gap:9px;margin:20px 0;padding:24px 14px;border:1px dashed #b9a8e8;border-radius:16px;background:#f5f1ff;text-align:center}
 .pdf-assistant-upload strong{font-size:15px;overflow-wrap:anywhere}.pdf-assistant-upload p{margin:0;color:#716b82;font-size:12px}
 .pdf-assistant-upload button,.pdf-assistant-ask{min-height:44px;padding:10px 17px;border:0;border-radius:11px;background:#7048d8;color:white;font-weight:650}
@@ -1764,7 +1767,7 @@ body[data-theme="dark"] .library-note{color:#a7abc2!important;border-color:#3438
   <section class="plugins-panel pdf-assistant-panel" role="dialog" aria-modal="true" aria-labelledby="pdfAssistantTitle">
     <header class="plugins-header"><div><p class="plugins-eyebrow">NEXORA AI DOCUMENT TOOLS</p><h2 id="pdfAssistantTitle">PDF Assistant</h2><p>Upload a document, then ask questions or generate a summary.</p></div><button type="button" class="library-close" id="closePdfAssistantBtn" aria-label="Close PDF Assistant">×</button></header>
     <div class="pdf-assistant-upload" id="pdfAssistantUploadArea">
-      <div class="plugin-card-icon docs">▤</div>
+      <div class="pdf-assistant-icon" aria-hidden="true">▤</div>
       <strong id="pdfAssistantFileName">Choose a PDF document</strong>
       <p id="pdfAssistantFileInfo">PDF files up to 12 MB. Text-based PDFs, up to 40 pages.</p>
       <input type="file" id="pdfAssistantFileInput" accept="application/pdf,.pdf" hidden>
