@@ -1977,17 +1977,25 @@ async function clearChatHistory(){
 // to the existing Cloudflare backend after the user presses Send.
 const composerPlus = document.getElementById("composerPlus") || document.createElement("button");
 const composerMenu = document.getElementById("composerMenu");
-composerPlus.addEventListener("click", () => {
-  if (imageMode) { attachmentInput.click(); return; }
-  const opening = composerMenu.hidden;
-  composerMenu.hidden = !opening;
+composerPlus.addEventListener("click", event => {
+  event.preventDefault();
+  event.stopPropagation();
+  if (imageMode) {
+    attachmentInput.click();
+    return;
+  }
+  const opening = composerMenu.hasAttribute("hidden");
+  if (opening) composerMenu.removeAttribute("hidden");
+  else composerMenu.setAttribute("hidden", "");
   composerPlus.setAttribute("aria-expanded", String(opening));
-});
+}, true);
+
 document.addEventListener("click", event => {
-  if (!composerMenu.hidden &&
-      !composerMenu.contains(event.target) &&
-      !composerPlus.contains(event.target)) {
-    composerMenu.hidden = true;
+  const path = typeof event.composedPath === "function" ? event.composedPath() : [];
+  const clickedPlus = path.includes(composerPlus) || composerPlus.contains(event.target);
+  const clickedMenu = path.includes(composerMenu) || composerMenu.contains(event.target);
+  if (!clickedPlus && !clickedMenu && !composerMenu.hasAttribute("hidden")) {
+    composerMenu.setAttribute("hidden", "");
     composerPlus.setAttribute("aria-expanded", "false");
   }
 });
