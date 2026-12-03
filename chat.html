@@ -2050,7 +2050,7 @@ function setImageMode(enabled) {
   imageModePanel.hidden = !enabled;
   document.body.classList.toggle("image-mode-open", enabled);
   if (!enabled) document.body.classList.remove("image-edit-tab-open");
-  input.placeholder = enabled ? "Describe an image" : "Message NEXORA AI";
+  input.placeholder = enabled ? "Describe an image" : "Ask NEXORA AI";
   composerPlus.setAttribute("aria-label", enabled ? "Add a reference image" : "Add photos, files or create an image");
   if (enabled) { showImageStudioTab("create"); renderMyImages(); }
   else {
