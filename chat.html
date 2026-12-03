@@ -1984,7 +1984,9 @@ composerPlus.addEventListener("click", () => {
   composerPlus.setAttribute("aria-expanded", String(opening));
 });
 document.addEventListener("click", event => {
-  if (!composerMenu.hidden && !composerMenu.contains(event.target) && event.target !== composerPlus) {
+  if (!composerMenu.hidden &&
+      !composerMenu.contains(event.target) &&
+      !composerPlus.contains(event.target)) {
     composerMenu.hidden = true;
     composerPlus.setAttribute("aria-expanded", "false");
   }
