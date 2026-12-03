@@ -5120,6 +5120,17 @@ body[data-theme="dark"] .composer-wrap #chatForm.composer #voiceBtn{color:#ededf
 }
 
 /* Image workspace keeps the composer control and swaps its plus glyph for a photo icon. */
+
+/* Match the normal chat composer gutters in the Images workspace too. */
+body:has(.image-mode-panel:not([hidden])) .composer-wrap #chatForm.composer{
+  position:fixed!important;
+  left:18px!important;
+  right:18px!important;
+  width:auto!important;
+  max-width:none!important;
+  box-sizing:border-box!important;
+  margin:0!important;
+}
 </style>
 
 
