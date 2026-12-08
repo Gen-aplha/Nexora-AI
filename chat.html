@@ -1134,6 +1134,12 @@ html.nexora-splash-seen .nexora-startup{display:none!important}
 .composer-wrap .composer .voice-btn svg{width:15px!important;height:15px!important}
 .composer-wrap .composer .send{font-size:17px!important;line-height:1!important;border-radius:50%!important}
 
+
+/* Hide shared chat composer on Image Studio Edit and My gallery tabs only. */
+body.image-edit-tab-open:has(.image-mode-panel:not([hidden])) .composer-wrap,
+body.image-gallery-tab-open:has(.image-mode-panel:not([hidden])) .composer-wrap{display:none!important}
+body.image-edit-tab-open .images-page-scroll,
+body.image-gallery-tab-open .images-page-scroll{padding-bottom:24px!important}
 </style>
 
 <style id="nexora-upgrade-styles">
@@ -4546,18 +4552,7 @@ renderHistory();
      const slides=(parts.length?parts:[latest.text]).map((part,i)=>{const lines=part.trim().split(/\r?\n/);const title=(lines.shift()||("Slide "+(i+1))).replace(/^#+\s*/,"");return {title,body:lines.join("\n").trim()};});
      const body=slides.map((slide,i)=>"<section class='slide'><small>NEXORA AI · "+(i+1)+" / "+slides.length+"</small><h1>"+esc(slide.title)+"</h1><div>"+esc(slide.body).replace(/\n/g,"<br>")+"</div></section>").join("");
      const deck="<!doctype html><html><head><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'><title>NEXORA AI Presentation</title><style>*{box-sizing:border-box}body{margin:0;background:#090914;color:#f7f4ff;font:20px/1.6 system-ui}.slide{min-height:100vh;padding:10vh 10vw;display:flex;flex-direction:column;justify-content:center;page-break-after:always;background:radial-gradient(circle at 85% 10%,#38206b,transparent 40%),#101020}.slide h1{font-size:clamp(34px,6vw,64px);line-height:1.1;color:#d9c7ff}.slide small{color:#b49aff;letter-spacing:2px}.slide div{max-width:900px;white-space:normal} @media print{.slide{min-height:100vh;break-after:page}}</style></head><body>"+body+"
-<style id="nexora-hide-image-workspace-composer">
-/* Hide the shared chat composer entirely in Edit and My gallery.
-   The Edit tab keeps its own dedicated studioEditPrompt field. */
-body.image-edit-tab-open:has(.image-mode-panel:not([hidden])) .composer-wrap:has(#chatForm),
-body.image-gallery-tab-open:has(.image-mode-panel:not([hidden])) .composer-wrap:has(#chatForm){
-  display:none!important;
-}
-body.image-edit-tab-open .images-page-scroll,
-body.image-gallery-tab-open .images-page-scroll{
-  padding-bottom:24px!important;
-}
-</style>
+
 
 </body></html>";
      downloadText(deck,"nexora-presentation.html","text/html;charset=utf-8");closePanel();
