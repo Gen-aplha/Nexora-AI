@@ -3414,7 +3414,7 @@ async function runPdfAssistant(task){
   pdfAssistantResult.textContent="NEXORA AI is reading the document and preparing an answer…";
   pdfAssistantStatus.textContent="Working…";
   try{
-    const answer=await streamBackend({
+    const answer=await backgroundChatBackend({
       action:"attachment",
       message:"You are NEXORA AI's PDF Assistant. Answer using only the supplied PDF text. Be accurate, clear and helpful. Cite page labels such as [Page 3] when available. If the answer is not in the supplied text, say that it is not stated. The extracted text may be truncated after 60,000 characters.\n\nDOCUMENT: "+pdfAssistantName+"\n\nTASK: "+question,
       fileText:pdfAssistantText.slice(0,MAX_TEXT_CHARS)
@@ -3981,7 +3981,7 @@ async function sendMessage(text, options = {}) {
         const prefs=readPersonalization();
         const toneGuidance={friendly:"Use a friendly, encouraging tone.",professional:"Use a professional, clear tone.",concise:"Keep answers short and concise unless detail is necessary.",detailed:"Explain thoroughly with helpful examples.",balanced:"Use a balanced, natural tone."};
         const preferenceContext="\n\nUSER PERSONALIZATION PREFERENCES (follow when relevant):\n"+(toneGuidance[prefs.tone]||toneGuidance.balanced)+(prefs.language&&prefs.language!=="auto"?" Reply in "+prefs.language+" unless the user requests another language.":" Match the language used by the user.")+(prefs.instructions?"\nCustom instructions: "+prefs.instructions:"");
-        reply = await streamBackend({
+        reply = await backgroundChatBackend({
           action:"attachment",
           message:(message || "Please explain the attached file(s). Read the supplied document content carefully. For spreadsheets, consider sheet names, headers, rows, calculations and trends. For PDFs, use page labels when referencing facts. If information is missing or truncated, say so rather than guessing.")+preferenceContext,
           fileText:combinedText
