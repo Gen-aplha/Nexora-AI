@@ -2015,11 +2015,6 @@ document.getElementById("attachBtn").addEventListener("click", () => {
   composerMenu.hidden = true;
   composerPlus.setAttribute("aria-expanded", "false");
 });
-document.getElementById("generateImageBtn").addEventListener("click", () => {
-  composerMenu.hidden = true;
-  composerPlus.setAttribute("aria-expanded", "false");
-});
-
 const imageModePanel = document.getElementById("imageModePanel");
 const myImagesGrid = document.getElementById("myImagesGrid");
 let imageMode = false;
@@ -2036,10 +2031,15 @@ function setImageMode(enabled) {
     input.style.height = "auto";
   }
 }
-document.getElementById("generateImageBtn").addEventListener("click", () => {
+document.getElementById("generateImageBtn").addEventListener("click", event => {
+  event.preventDefault();
+  event.stopPropagation();
+  composerMenu.setAttribute("hidden", "");
+  composerPlus.setAttribute("aria-expanded", "false");
   setImageMode(true);
   input.focus();
 });
+
 document.getElementById("imageModeClose").addEventListener("click", () => setImageMode(false));
 document.getElementById("imageTemplateGrid").addEventListener("click", event => {
   const card = event.target.closest("[data-prompt]");
