@@ -3559,7 +3559,7 @@ async function postBackend(payload) {
   return data;
 }
 
-const NEXORA_PENDING_PAGE_ID = (()=>{try{let id=sessionStorage.getItem("nexora_pending_page_id");if(!id){id="page_"+Date.now().toString(36)+"_"+Math.random().toString(36).slice(2,8);sessionStorage.setItem("nexora_pending_page_id",id);}return id;}catch(_){return "page_unknown";}})();
+const NEXORA_PENDING_PAGE_ID="page_"+Date.now().toString(36)+"_"+Math.random().toString(36).slice(2,8);
 const NEXORA_PENDING_JOB_KEY="nexora_pending_chat_job_v1";
 
 async function backgroundChatBackend(payload, onChunk) {
@@ -3645,6 +3645,7 @@ async function recoverPendingBackgroundJob() {
 
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")recoverPendingBackgroundJob();});
 
+setTimeout(()=>recoverPendingBackgroundJob(),1500);
 async function streamBackend(payload, onChunk) {
   let response;
   try {
