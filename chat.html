@@ -3558,6 +3558,47 @@ async function postBackend(payload) {
   if (data && data.error) throw new Error(data.error);
   return data;
 }
+
+async function backgroundChatBackend(payload, onChunk) {
+  const headers={"Content-Type":"application/json",...(supabaseSession?.access_token?{"Authorization":"Bearer "+supabaseSession.access_token}:{})};
+  async function requestJob(body) {
+    let lastError;
+    for(let attempt=0;attempt<4;attempt++){
+      try{
+        const response=await fetch(STREAM_API_URL,{method:"POST",headers,cache:"no-store",body:JSON.stringify(body)});
+        const raw=await response.text();
+        let data={};try{data=raw?JSON.parse(raw):{};}catch(_){}
+        if(!response.ok)throw new Error(data.error||("Background chat server error: HTTP "+response.status));
+        return data;
+      }catch(error){
+        lastError=error;
+        if(attempt<3)await new Promise(resolve=>setTimeout(resolve,700*(attempt+1)));
+      }
+    }
+    throw new Error(lastError?.message||"Could not contact the background answer service. Check your internet connection and try again.");
+  }
+  const started=await requestJob({action:"chat_job_start",job:payload});
+  if(!started.jobId)throw new Error("The background answer service did not return a job ID.");
+  if(typeof onChunk==="function")onChunk("NEXORA AI is preparing your answer. You can switch apps and return while it works…");
+  for(let attempt=0;attempt<240;attempt++){
+    await new Promise(resolve=>setTimeout(resolve,1800));
+    let status;
+    try{status=await requestJob({action:"chat_job_poll",jobId:started.jobId});}
+    catch(error){
+      if(attempt<239)continue;
+      throw error;
+    }
+    if(status.status==="complete"){
+      const answer=String(status.answer||"");
+      if(!answer.trim())throw new Error("The background service returned an empty answer. Please try again.");
+      if(typeof onChunk==="function")onChunk(answer);
+      return answer;
+    }
+    if(status.status==="failed")throw new Error(status.error||"NEXORA AI could not finish this answer.");
+  }
+  throw new Error("This answer is taking longer than expected. Return to the chat shortly and try again if it has not appeared.");
+}
+
 async function streamBackend(payload, onChunk) {
   let response;
   try {
@@ -3953,7 +3994,7 @@ async function sendMessage(text, options = {}) {
         const prefs=readPersonalization();
         const toneGuidance={friendly:"Use a friendly, encouraging tone.",professional:"Use a professional, clear tone.",concise:"Keep answers short and concise unless detail is necessary.",detailed:"Explain thoroughly with helpful examples.",balanced:"Use a balanced, natural tone."};
         const preferenceContext="\n\nUSER PERSONALIZATION PREFERENCES (follow when relevant):\n"+(toneGuidance[prefs.tone]||toneGuidance.balanced)+(prefs.language&&prefs.language!=="auto"?" Reply in "+prefs.language+" unless the user requests another language.":" Match the language used by the user.")+(prefs.instructions?"\nCustom instructions: "+prefs.instructions:"");
-        reply = await streamBackend({action:"chat",message:message+memoryContext+preferenceContext+"\\n\\nRECOMMENDATION LINKS AND CARD DATA: When the user asks for recommendations, comparisons, top lists, apps, games, tools, platforms, products or services, include a clickable Markdown link for each recommended item only when you know its correct official website or official product page. Prefer official domains. Never guess or fabricate a URL; omit the link if unsure. Keep each item name linked and include a concise useful description so NEXORA can display automatic visual recommendation cards.",history:session.messages.slice(0,-1).filter(item=>item&&(item.role==="user"||item.role==="bot"||item.role==="assistant")).slice(-12).map(item=>({role:item.role==="user"?"user":"assistant",content:String(item.text||"").slice(0,3000)}))},
+        reply = await backgroundChatBackend({action:"chat",message:message+memoryContext+preferenceContext+"\\n\\nRECOMMENDATION LINKS AND CARD DATA: When the user asks for recommendations, comparisons, top lists, apps, games, tools, platforms, products or services, include a clickable Markdown link for each recommended item only when you know its correct official website or official product page. Prefer official domains. Never guess or fabricate a URL; omit the link if unsure. Keep each item name linked and include a concise useful description so NEXORA can display automatic visual recommendation cards.",history:session.messages.slice(0,-1).filter(item=>item&&(item.role==="user"||item.role==="bot"||item.role==="assistant")).slice(-12).map(item=>({role:item.role==="user"?"user":"assistant",content:String(item.text||"").slice(0,3000)}))},
           partial => { typing.bubble.textContent = partial; });
       }
       if (videoFiles.length && (imageNotes.length || textFiles.length)) {
