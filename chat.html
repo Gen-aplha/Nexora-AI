@@ -3595,7 +3595,10 @@ async function backgroundChatBackend(payload, onChunk) {
     if(status.status==="complete"){
       const answer=String(status.answer||"");
       if(!answer.trim())throw new Error("The background service returned an empty answer. Please try again.");
-      try{localStorage.removeItem(NEXORA_PENDING_JOB_KEY);}catch(_){}
+      // Keep the recovery record until the caller has saved the completed
+      // answer into the conversation. Android may suspend the WebView between
+      // receiving the answer and saving chat history.
+      if(!payload.clientSessionId){try{localStorage.removeItem(NEXORA_PENDING_JOB_KEY);}catch(_){}}
       if(typeof onChunk==="function")onChunk(answer);
       return answer;
     }
@@ -4063,6 +4066,11 @@ async function sendMessage(text, options = {}) {
   } finally {
     session.updatedAt = Date.now();
     saveSessions();
+    // Clear a chat job only after its answer or error has been saved locally.
+    try{
+      const pending=JSON.parse(localStorage.getItem(NEXORA_PENDING_JOB_KEY)||"null");
+      if(pending?.sessionId===session.id)localStorage.removeItem(NEXORA_PENDING_JOB_KEY);
+    }catch(_){}
     renderHistory();
     busy = false;
     sendBtn.disabled = false;
