@@ -3559,6 +3559,9 @@ async function postBackend(payload) {
   return data;
 }
 
+const NEXORA_PENDING_PAGE_ID = (()=>{try{let id=sessionStorage.getItem("nexora_pending_page_id");if(!id){id="page_"+Date.now().toString(36)+"_"+Math.random().toString(36).slice(2,8);sessionStorage.setItem("nexora_pending_page_id",id);}return id;}catch(_){return "page_unknown";}})();
+const NEXORA_PENDING_JOB_KEY="nexora_pending_chat_job_v1";
+
 async function backgroundChatBackend(payload, onChunk) {
   const headers={"Content-Type":"application/json",...(supabaseSession?.access_token?{"Authorization":"Bearer "+supabaseSession.access_token}:{})};
   async function requestJob(body) {
@@ -3579,6 +3582,7 @@ async function backgroundChatBackend(payload, onChunk) {
   }
   const started=await requestJob({action:"chat_job_start",job:payload});
   if(!started.jobId)throw new Error("The background answer service did not return a job ID.");
+  try{localStorage.setItem(NEXORA_PENDING_JOB_KEY,JSON.stringify({jobId:started.jobId,pageId:NEXORA_PENDING_PAGE_ID,sessionId:payload.clientSessionId||null,createdAt:Date.now()}));}catch(_){}
   if(typeof onChunk==="function")onChunk("NEXORA AI is preparing your answer. You can switch apps and return while it works…");
   for(let attempt=0;attempt<240;attempt++){
     await new Promise(resolve=>setTimeout(resolve,1800));
@@ -3591,6 +3595,7 @@ async function backgroundChatBackend(payload, onChunk) {
     if(status.status==="complete"){
       const answer=String(status.answer||"");
       if(!answer.trim())throw new Error("The background service returned an empty answer. Please try again.");
+      try{localStorage.removeItem(NEXORA_PENDING_JOB_KEY);}catch(_){}
       if(typeof onChunk==="function")onChunk(answer);
       return answer;
     }
@@ -3598,6 +3603,47 @@ async function backgroundChatBackend(payload, onChunk) {
   }
   throw new Error("This answer is taking longer than expected. Return to the chat shortly and try again if it has not appeared.");
 }
+
+
+async function recoverPendingBackgroundJob() {
+  let pending;
+  try{pending=JSON.parse(localStorage.getItem(NEXORA_PENDING_JOB_KEY)||"null");}catch(_){return;}
+  if(!pending?.jobId||pending.pageId===NEXORA_PENDING_PAGE_ID)return;
+  const headers={"Content-Type":"application/json",...(supabaseSession?.access_token?{"Authorization":"Bearer "+supabaseSession.access_token}:{})};
+  for(let attempt=0;attempt<240;attempt++){
+    try{
+      const response=await fetch(STREAM_API_URL,{method:"POST",headers,cache:"no-store",body:JSON.stringify({action:"chat_job_poll",jobId:pending.jobId})});
+      const raw=await response.text();let data={};try{data=raw?JSON.parse(raw):{};}catch(_){}
+      if(data.status==="pending"){await new Promise(resolve=>setTimeout(resolve,2000));continue;}
+      if(data.status==="complete"&&String(data.answer||"").trim()){
+        const session=sessions.find(item=>item.id===pending.sessionId);
+        if(session&&!session.messages.some(item=>item.role==="bot"&&item.text===data.answer)){
+          session.messages.push({role:"bot",text:String(data.answer)});
+          session.updatedAt=Date.now();persistLocalChatSessions();
+          if(activeSessionId===session.id)await renderSession(session);
+          renderHistory();
+        }
+        localStorage.removeItem(NEXORA_PENDING_JOB_KEY);
+        return;
+      }
+      if(data.status==="failed"||!response.ok){
+        localStorage.removeItem(NEXORA_PENDING_JOB_KEY);
+        const session=sessions.find(item=>item.id===pending.sessionId);
+        if(session){
+          const msg=data.error||"The background answer could not be recovered. Please resend your question.";
+          session.messages.push({role:"bot",text:"I couldn't finish that answer. "+msg});
+          session.updatedAt=Date.now();persistLocalChatSessions();
+          if(activeSessionId===session.id)await renderSession(session);
+          renderHistory();
+        }
+        return;
+      }
+    }catch(_){}
+    await new Promise(resolve=>setTimeout(resolve,2000));
+  }
+}
+
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")recoverPendingBackgroundJob();});
 
 async function streamBackend(payload, onChunk) {
   let response;
@@ -3983,6 +4029,7 @@ async function sendMessage(text, options = {}) {
         const preferenceContext="\n\nUSER PERSONALIZATION PREFERENCES (follow when relevant):\n"+(toneGuidance[prefs.tone]||toneGuidance.balanced)+(prefs.language&&prefs.language!=="auto"?" Reply in "+prefs.language+" unless the user requests another language.":" Match the language used by the user.")+(prefs.instructions?"\nCustom instructions: "+prefs.instructions:"");
         reply = await backgroundChatBackend({
           action:"attachment",
+          clientSessionId:session.id,
           message:(message || "Please explain the attached file(s). Read the supplied document content carefully. For spreadsheets, consider sheet names, headers, rows, calculations and trends. For PDFs, use page labels when referencing facts. If information is missing or truncated, say so rather than guessing.")+preferenceContext,
           fileText:combinedText
         }, partial => { typing.bubble.textContent = partial; });
@@ -3994,7 +4041,7 @@ async function sendMessage(text, options = {}) {
         const prefs=readPersonalization();
         const toneGuidance={friendly:"Use a friendly, encouraging tone.",professional:"Use a professional, clear tone.",concise:"Keep answers short and concise unless detail is necessary.",detailed:"Explain thoroughly with helpful examples.",balanced:"Use a balanced, natural tone."};
         const preferenceContext="\n\nUSER PERSONALIZATION PREFERENCES (follow when relevant):\n"+(toneGuidance[prefs.tone]||toneGuidance.balanced)+(prefs.language&&prefs.language!=="auto"?" Reply in "+prefs.language+" unless the user requests another language.":" Match the language used by the user.")+(prefs.instructions?"\nCustom instructions: "+prefs.instructions:"");
-        reply = await backgroundChatBackend({action:"chat",message:message+memoryContext+preferenceContext+"\\n\\nRECOMMENDATION LINKS AND CARD DATA: When the user asks for recommendations, comparisons, top lists, apps, games, tools, platforms, products or services, include a clickable Markdown link for each recommended item only when you know its correct official website or official product page. Prefer official domains. Never guess or fabricate a URL; omit the link if unsure. Keep each item name linked and include a concise useful description so NEXORA can display automatic visual recommendation cards.",history:session.messages.slice(0,-1).filter(item=>item&&(item.role==="user"||item.role==="bot"||item.role==="assistant")).slice(-12).map(item=>({role:item.role==="user"?"user":"assistant",content:String(item.text||"").slice(0,3000)}))},
+        reply = await backgroundChatBackend({action:"chat",clientSessionId:session.id,message:message+memoryContext+preferenceContext+"\\n\\nRECOMMENDATION LINKS AND CARD DATA: When the user asks for recommendations, comparisons, top lists, apps, games, tools, platforms, products or services, include a clickable Markdown link for each recommended item only when you know its correct official website or official product page. Prefer official domains. Never guess or fabricate a URL; omit the link if unsure. Keep each item name linked and include a concise useful description so NEXORA can display automatic visual recommendation cards.",history:session.messages.slice(0,-1).filter(item=>item&&(item.role==="user"||item.role==="bot"||item.role==="assistant")).slice(-12).map(item=>({role:item.role==="user"?"user":"assistant",content:String(item.text||"").slice(0,3000)}))},
           partial => { typing.bubble.textContent = partial; });
       }
       if (videoFiles.length && (imageNotes.length || textFiles.length)) {
