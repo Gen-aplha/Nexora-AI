@@ -3608,7 +3608,7 @@ async function backgroundChatBackend(payload, onChunk) {
 async function recoverPendingBackgroundJob() {
   let pending;
   try{pending=JSON.parse(localStorage.getItem(NEXORA_PENDING_JOB_KEY)||"null");}catch(_){return;}
-  if(!pending?.jobId||pending.pageId===NEXORA_PENDING_PAGE_ID)return;
+  if(!pending?.jobId)return;
   const headers={"Content-Type":"application/json",...(supabaseSession?.access_token?{"Authorization":"Bearer "+supabaseSession.access_token}:{})};
   for(let attempt=0;attempt<240;attempt++){
     try{
@@ -4051,7 +4051,7 @@ async function sendMessage(text, options = {}) {
       if (reply) {
         typing.bubble.innerHTML = renderMarkdown(reply);
         attachNexoraRichCards(typing.bubble);
-        session.messages.push({role:"bot",text:reply});
+        if(!session.messages.some(item=>item&&item.role==="bot"&&item.text===reply))session.messages.push({role:"bot",text:reply});
         voiceReplyToSpeak = reply;
       }
     }
