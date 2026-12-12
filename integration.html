@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#fff"><title>Integration setup — NEXORA AI</title>
+<style>
+:root{font-family:Inter,system-ui,Arial,sans-serif;color:#202124;background:#f7f7fb}*{box-sizing:border-box}body{margin:0}.top{height:64px;background:#fff;border-bottom:1px solid #e8e7ed;display:flex;align-items:center;gap:14px;padding:0 max(16px,calc((100vw - 920px)/2));position:sticky;top:0}.top a{color:#6044bd;text-decoration:none;font-weight:700}.brand{font-weight:850;font-size:18px}.brand span{color:#7651d5}main{max-width:820px;margin:38px auto;padding:0 18px 60px}.card{background:#fff;border:1px solid #e5e3eb;border-radius:18px;padding:22px;margin:16px 0}.eyebrow{font-size:11px;letter-spacing:1.4px;color:#7651d5;font-weight:800}h1{font-size:30px;margin:8px 0}p{line-height:1.6;color:#656773}.pill{display:inline-block;padding:6px 10px;border-radius:30px;background:#f1edfc;color:#6044bd;font-size:12px;font-weight:750}.steps{padding-left:22px;line-height:1.8}.note{background:#fff8e7;border:1px solid #f0dfb3;padding:13px;border-radius:12px;color:#6b551e;font-size:13px}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}button,.btn{border:0;border-radius:11px;padding:11px 16px;background:#7651d5;color:#fff;font-weight:750;text-decoration:none;cursor:pointer}.secondary{background:#f1eff7;color:#4c4267}.small{font-size:12px;color:#898994}.hidden{display:none}
+</style></head><body><header class="top"><a href="plugins.html">← Integrations</a><div class="brand">NEXORA <span>AI</span></div></header>
+<main><div class="eyebrow">NEXORA AI · CONNECTED WORKSPACE</div><h1 id="name">Integration setup</h1><span class="pill" id="category">Service</span><section class="card"><h2>Connection status</h2><p id="status">This integration has not been configured yet.</p><div class="actions"><a class="btn" id="primary" href="#">Open integration</a><a class="btn secondary" href="plugins.html">Back to all apps</a></div></section>
+<section class="card"><h2>What is needed?</h2><p id="intro">NEXORA AI uses an authorised connection to work with this service.</p><ol class="steps" id="steps"><li>Create or select a developer app with the service provider.</li><li>Configure its OAuth/API credentials on the NEXORA AI backend.</li><li>Set the required redirect URL and minimum permissions.</li><li>Test the connection before enabling it for users.</li></ol></section>
+<section class="card"><h2>Security</h2><div class="note">Never paste an API secret, client secret, password or private token into this public page or into chat. Credentials must be stored as encrypted server-side secrets. Each provider may require its own developer approval and user consent.</div><p class="small">A card in the directory does not mean the provider is connected. NEXORA AI will show a connected status only after a real successful authorisation test.</p></section></main>
+<script>
+const catalog={
+gmail:["Gmail","Google","gmail.html","Available for account connection","Google OAuth consent and Gmail permissions are required."],
+googledrive:["Google Drive","Google","", "Backend adapter not enabled","Google OAuth and Drive API permissions are required."],
+googlecalendar:["Google Calendar","Google","", "Backend adapter not enabled","Google OAuth and Calendar API permissions are required."],
+googlecontacts:["Google Contacts","Google","", "Backend adapter not enabled","Google People API and user consent are required."],
+googledocs:["Google Docs","Productivity","", "Backend adapter not enabled","Google Docs API and Drive access are required."],
+googlesheets:["Google Sheets","Productivity","", "Backend adapter not enabled","Google Sheets API and Drive access are required."],
+googleslides:["Google Slides","Productivity","", "Backend adapter not enabled","Google Slides API and Drive access are required."],
+microsoftoutlook:["Microsoft Outlook","Microsoft","", "Backend adapter not enabled","Microsoft Entra app registration and Graph permissions are required."],
+microsoftonedrive:["OneDrive","Microsoft","", "Backend adapter not enabled","Microsoft Graph permissions are required."],
+microsoftteams:["Microsoft Teams","Microsoft","", "Backend adapter not enabled","Microsoft Entra app registration and Graph permissions are required."],
+microsoftsharepoint:["SharePoint","Microsoft","", "Backend adapter not enabled","Microsoft Graph and site permissions are required."],
+github:["GitHub","Developer","", "Backend adapter not enabled","A GitHub App or OAuth app and repository permissions are required."],
+gitlab:["GitLab","Developer","", "Backend adapter not enabled","GitLab OAuth application or access token is required."],
+slack:["Slack","Communication","", "Backend adapter not enabled","A Slack app and approved bot/user scopes are required."],
+discord:["Discord","Communication","", "Backend adapter not enabled","A Discord application and OAuth/bot permissions are required."],
+telegram:["Telegram","Communication","", "Backend adapter not enabled","A Telegram bot token is required and must be stored server-side."],
+whatsapp:["WhatsApp","Communication","", "Backend adapter not enabled","Meta WhatsApp Business Platform setup and credentials are required."],
+zoom:["Zoom","Communication","", "Backend adapter not enabled","A Zoom app and OAuth scopes are required."],
+notion:["Notion","Productivity","", "Backend adapter not enabled","A Notion integration token and workspace authorisation are required."],
+dropbox:["Dropbox","Productivity","", "Backend adapter not enabled","A Dropbox app and OAuth scopes are required."],
+box:["Box","Productivity","", "Backend adapter not enabled","A Box developer app and OAuth scopes are required."],
+trello:["Trello","Productivity","", "Backend adapter not enabled","Trello API key/token or OAuth setup is required."],
+asana:["Asana","Productivity","", "Backend adapter not enabled","An Asana app and OAuth scopes are required."],
+jira:["Jira","Developer","", "Backend adapter not enabled","An Atlassian developer app and OAuth scopes are required."],
+linear:["Linear","Developer","", "Backend adapter not enabled","A Linear OAuth app or API key is required."],
+canva:["Canva","Design","", "Backend adapter not enabled","Canva developer access and approved integration scopes are required."],
+figma:["Figma","Design","", "Backend adapter not enabled","A Figma OAuth app and file permissions are required."],
+miro:["Miro","Design","", "Backend adapter not enabled","A Miro app and OAuth permissions are required."],
+adobeacrobatreader:["Adobe Acrobat","Design","", "Backend adapter not enabled","Adobe developer credentials and API access are required."],
+airtable:["Airtable","Business","", "Backend adapter not enabled","An Airtable OAuth app or personal access token is required."],
+hubspot:["HubSpot","Business","", "Backend adapter not enabled","A HubSpot developer app and CRM scopes are required."],
+salesforce:["Salesforce","Business","", "Backend adapter not enabled","A Salesforce connected app and OAuth scopes are required."],
+shopify:["Shopify","Business","", "Backend adapter not enabled","A Shopify app and store authorisation are required."],
+stripe:["Stripe","Business","", "Backend adapter not enabled","A Stripe restricted key and approved server-side operations are required."],
+wordpress:["WordPress","Business","", "Backend adapter not enabled","A WordPress application password or OAuth integration is required."],
+zapier:["Zapier","Productivity","", "Backend adapter not enabled","A Zapier integration/webhook configuration is required."],
+make:["Make","Productivity","", "Backend adapter not enabled","A Make webhook or API configuration is required."],
+monday:["Monday.com","Business","", "Backend adapter not enabled","A monday.com OAuth app or API token is required."],
+todoist:["Todoist","Productivity","", "Backend adapter not enabled","A Todoist app and OAuth/API token are required."]
+};
+const slug=new URLSearchParams(location.search).get("app")||"";
+const item=catalog[slug];
+if(item){document.title=item[0]+" — NEXORA AI";document.getElementById("name").textContent=item[0];document.getElementById("category").textContent=item[1];document.getElementById("status").textContent=item[3];document.getElementById("intro").textContent=item[4];if(item[2])document.getElementById("primary").href=item[2];else{document.getElementById("primary").textContent="Not connected yet";document.getElementById("primary").removeAttribute("href");document.getElementById("primary").style.opacity=".55";document.getElementById("primary").style.pointerEvents="none";}}
+else{document.getElementById("name").textContent="Integration not found";document.getElementById("status").textContent="Return to the integrations directory and choose an app.";}
+</script></body></html>
