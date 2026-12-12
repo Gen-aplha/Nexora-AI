@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>App connection — NEXORA AI</title>
+<style>
+:root{font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:#202124;background:#f7f7f9;--muted:#747780;--line:#e8e8ed;--accent:#7651d5}
+*{box-sizing:border-box}body{margin:0;background:#f7f7f9}a{color:inherit;text-decoration:none}
+header{height:64px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 max(16px,calc((100vw - 960px)/2));gap:16px;position:sticky;top:0;z-index:2}
+.brand{font-weight:850;font-size:18px;letter-spacing:-.5px}.brand span{color:var(--accent)}.back{font-size:13px;color:#555;padding:8px 12px;border:1px solid var(--line);border-radius:20px}
+main{max-width:960px;margin:34px auto;padding:0 18px 60px}.crumb{font-size:12px;color:var(--muted);margin-bottom:16px}
+.hero{display:flex;align-items:center;gap:18px;background:#fff;border:1px solid var(--line);border-radius:18px;padding:23px}
+.logo{width:66px;height:66px;flex:0 0 66px;border:1px solid var(--line);border-radius:16px;background:#fafafa;display:grid;place-items:center;font-size:25px;font-weight:800;color:var(--accent);overflow:hidden}
+.logo img{width:100%;height:100%;object-fit:contain;padding:8px}
+h1{font-size:28px;letter-spacing:-.7px;margin:0 0 6px}.sub{font-size:13px;color:var(--muted);margin:0;line-height:1.5}
+.pills{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}.pill{font-size:11px;color:#5c4a91;background:#f2effb;padding:6px 9px;border-radius:20px}
+.grid{display:grid;grid-template-columns:1.2fr .8fr;gap:14px;margin-top:15px}.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px;min-width:0}.card h2{font-size:16px;margin:0 0 12px}.card p{font-size:13px;line-height:1.65;color:#666a73;margin:0 0 12px}
+.status{background:#f7f7f9;border:1px solid var(--line);border-radius:12px;padding:13px;font-size:13px;line-height:1.55;color:#555;white-space:pre-wrap;overflow-wrap:anywhere}
+.warning{background:#fff9e9;border:1px solid #f1e4bd;color:#6e5928;border-radius:12px;padding:13px;font-size:12px;line-height:1.6}
+button,.btn{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:10px 14px;border:1px solid var(--line);border-radius:11px;background:#fff;color:#333;font:600 12px inherit;cursor:pointer}
+.primary{background:var(--accent);border-color:var(--accent);color:#fff}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
+.list{display:grid;gap:8px}.item{border:1px solid var(--line);border-radius:10px;padding:11px;font-size:12px;line-height:1.5}.item strong{display:block;font-size:12px;margin-bottom:3px}.muted{color:var(--muted);font-size:11px}
+footer{font-size:11px;color:#8a8c93;line-height:1.6;margin:18px 2px}
+@media(max-width:700px){main{margin:22px auto}.grid{grid-template-columns:1fr}.hero{align-items:flex-start;padding:17px}.logo{width:54px;height:54px;flex-basis:54px}h1{font-size:23px}}
+</style>
+</head>
+<body>
+<header><a class="back" href="plugins.html">← All apps</a><a class="brand" href="chat.html">NEXORA <span>AI</span></a></header>
+<main>
+<div class="crumb">Apps / <span id="crumbName">Loading app…</span></div>
+<section class="hero">
+ <div class="logo" id="logo">N</div>
+ <div style="min-width:0"><h1 id="appName">Loading app…</h1><p class="sub" id="description">Loading app information from the live Composio catalogue.</p><div class="pills" id="categories"></div></div>
+</section>
+<div class="grid">
+ <section class="card">
+  <h2>Connection</h2>
+  <p>Review this app's integration information before connecting it to your NEXORA AI workspace.</p>
+  <div class="warning" id="connectionNotice">Checking the available connection methods…</div>
+  <div class="actions"><button class="primary" id="connectButton" type="button" disabled>Connection not enabled yet</button><a class="btn" href="chat.html">Back to chat</a></div>
+ </section>
+ <section class="card">
+  <h2>Integration overview</h2>
+  <div class="list" id="overview"><div class="item">Loading catalogue information…</div></div>
+ </section>
+ <section class="card">
+  <h2>Available tools</h2>
+  <p id="toolsIntro">The catalogue's available action count is shown below.</p>
+  <div class="status" id="toolsStatus">Loading…</div>
+ </section>
+ <section class="card">
+  <h2>Account safety</h2>
+  <p>Only authorize an account when NEXORA AI displays the official provider consent screen. Check the requested access before approving it.</p>
+  <p class="muted">Never share your password, one-time code, or private API key in this page or in a chat message.</p>
+ </section>
+</div>
+<footer>App information is supplied by Composio's live catalogue. An app appearing here does not mean its OAuth flow or actions are already activated in NEXORA AI. The connection button will be enabled only after that app's authorization flow is implemented and tested.</footer>
+</main>
+<script>
+const CATALOGUE_API="https://nexora-composio-connect.mayankhindubro.workers.dev/api/toolkits";
+const params=new URLSearchParams(location.search);
+const slug=params.get("app")||"";
+const $=id=>document.getElementById(id);
+function text(el,value){el.textContent=value==null||value===""?"Not provided":String(value)}
+function addRow(parent,label,value){const box=document.createElement("div");box.className="item";const strong=document.createElement("strong");strong.textContent=label;const span=document.createElement("span");span.textContent=value==null||value===""?"Not provided":String(value);box.append(strong,span);parent.appendChild(box)}
+function renderApp(app){
+ const name=app.name||app.slug||"App";
+ document.title=name+" — NEXORA AI";
+ text($("appName"),name);text($("crumbName"),name);text($("description"),app.description||"Review this app's integration details and available connection methods.");
+ const logo=$("logo");logo.textContent=(name[0]||"A").toUpperCase();
+ if(app.logo&&/^https:\/\//i.test(app.logo)){const img=document.createElement("img");img.src=app.logo;img.alt="";img.onerror=()=>img.remove();logo.textContent="";logo.appendChild(img)}
+ const cats=$("categories");cats.replaceChildren();
+ (Array.isArray(app.categories)?app.categories:[]).forEach(c=>{const p=document.createElement("span");p.className="pill";p.textContent=c;cats.appendChild(p)});
+ const overview=$("overview");overview.replaceChildren();
+ addRow(overview,"Composio app ID",app.slug||slug);
+ addRow(overview,"Categories",(app.categories||[]).join(", "));
+ addRow(overview,"Authentication methods",Array.isArray(app.auth_schemes)?app.auth_schemes.join(", "):(app.auth_schemes||app.auth_methods||"Not listed in catalogue"));
+ addRow(overview,"Official app website",app.app_url||app.url||"Not listed in catalogue");
+ addRow(overview,"Available actions",app.tools_count??app.actions_count??"Not listed");
+ const actions=app.tools||app.actions;
+ if(Array.isArray(actions)&&actions.length){$("toolsIntro").textContent="Some action names returned by the live catalogue:";const ul=document.createElement("div");ul.className="list";actions.slice(0,30).forEach(t=>{const item=document.createElement("div");item.className="item";item.textContent=typeof t==="string"?t:(t.name||t.slug||t.description||"Available action");ul.appendChild(item)});$("toolsStatus").replaceChildren(ul)}
+ else text($("toolsStatus"),(app.tools_count??app.actions_count??"The catalogue did not provide an action count")+" actions are listed for this app. Detailed action schemas are not included in the public catalogue response.");
+ const schemes=Array.isArray(app.auth_schemes)?app.auth_schemes.join(", "):(app.auth_schemes||app.auth_methods||"");
+ text($("connectionNotice"),"App details loaded successfully. "+(schemes?"Catalogue authentication methods: "+schemes+". ":"")+"NEXORA AI does not yet have a verified authorization flow enabled for this app, so connecting is currently unavailable.");
+}
+async function load(){
+ if(!slug){text($("appName"),"Choose an app");text($("crumbName"),"No app selected");text($("description"),"Return to Apps and tap View on the app you want.");text($("connectionNotice"),"No app ID was included in this page URL.");text($("toolsStatus"),"No app selected.");return}
+ try{
+  const response=await fetch(CATALOGUE_API,{cache:"no-store"});
+  const data=await response.json();
+  if(!response.ok||!Array.isArray(data.items))throw new Error(data.error||"The live catalogue could not be loaded.");
+  const app=data.items.find(x=>String(x.slug||"").toLowerCase()===slug.toLowerCase());
+  if(!app){text($("appName"),"App not found");text($("crumbName"),"App not found");text($("description"),"This app ID is not present in the current live Composio catalogue.");text($("connectionNotice"),"Return to Apps, refresh the catalogue, and choose View again.");text($("toolsStatus"),"No app information available.");return}
+  renderApp(app);
+ }catch(error){text($("appName"),"Could not load app");text($("crumbName"),"Catalogue unavailable");text($("description"),error.message);text($("connectionNotice"),"Refresh this page to try loading the live catalogue again.");text($("toolsStatus"),"Catalogue unavailable.")}
+}
+load();
+</script>
+</body>
+</html>
