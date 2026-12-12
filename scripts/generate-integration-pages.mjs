@@ -51,7 +51,7 @@ refresh();
 
 const [appsResponse,toolsResponse]=await Promise.all([fetch(BASE+"/api/toolkits"),fetch(BASE+"/api/tools")]);
 if(!appsResponse.ok)throw new Error("Toolkit catalogue failed: HTTP "+appsResponse.status);
-if(!toolsResponse.ok)throw new Error("Tool catalogue failed: HTTP "+toolsResponse.status);
+if(!toolsResponse.ok)throw new Error("Tool catalogue failed: HTTP "+toolsResponse.status+" "+(await toolsResponse.text()));
 const appsData=await appsResponse.json(), toolsData=await toolsResponse.json();
 if(!Array.isArray(appsData.items)||!Array.isArray(toolsData.items))throw new Error("Composio returned an unexpected catalogue format.");
 const apps=new Map(appsData.items.map(a=>[String(a.slug).toLowerCase(),a]));
