@@ -49,15 +49,25 @@ refresh();
 </script></body></html>`;
 }
 
-const [appsResponse,toolsResponse]=await Promise.all([fetch(BASE+"/api/toolkits"),fetch(BASE+"/api/tools")]);
+const [appsResponse,firstToolsResponse]=await Promise.all([fetch(BASE+"/api/toolkits"),fetch(BASE+"/api/tools")]);
 if(!appsResponse.ok)throw new Error("Toolkit catalogue failed: HTTP "+appsResponse.status);
-if(!toolsResponse.ok)throw new Error("Tool catalogue failed: HTTP "+toolsResponse.status+" "+(await toolsResponse.text()));
-const appsData=await appsResponse.json(), toolsData=await toolsResponse.json();
-if(!Array.isArray(appsData.items)||!Array.isArray(toolsData.items))throw new Error("Composio returned an unexpected catalogue format.");
+if(!firstToolsResponse.ok)throw new Error("Tool catalogue failed: HTTP "+firstToolsResponse.status+" "+(await firstToolsResponse.text()));
+const appsData=await appsResponse.json(), firstToolsData=await firstToolsResponse.json();
+if(!Array.isArray(appsData.items)||!Array.isArray(firstToolsData.items))throw new Error("Composio returned an unexpected catalogue format.");
+const allTools=[...firstToolsData.items];
+let nextCursor=firstToolsData.next_cursor||null;
+while(nextCursor){
+ const pageResponse=await fetch(BASE+"/api/tools?cursor="+encodeURIComponent(nextCursor));
+ if(!pageResponse.ok)throw new Error("Tool catalogue page failed: HTTP "+pageResponse.status+" "+(await pageResponse.text()));
+ const pageData=await pageResponse.json();
+ if(!Array.isArray(pageData.items))throw new Error("Composio returned an invalid tool catalogue page.");
+ allTools.push(...pageData.items);
+ nextCursor=pageData.next_cursor||null;
+}
 const apps=new Map(appsData.items.map(a=>[String(a.slug).toLowerCase(),a]));
 const grouped=new Map();
 let generatedTools=0,generatedApps=0;
-for(const t of toolsData.items){
+for(const t of allTools){
  const toolkit=String(t.toolkit_slug||t.toolkit?.slug||"").toLowerCase();
  const toolSlug=slug(t.slug||t.tool_slug||t.name);
  if(!toolkit||!toolSlug)continue;
@@ -74,4 +84,4 @@ for(const [toolkit,appTools] of grouped){
  await fs.writeFile(OUT+"/"+slug(toolkit)+"-integration.html",toolkitPage(app,appTools),"utf8");
  generatedApps++;
 }
-console.log(JSON.stringify({catalogueToolCount:toolsData.total??toolsData.items.length,generatedToolPages:generatedTools,toolkitPages:generatedApps,toolkitsInCatalogue:appsData.items.length}));
+console.log(JSON.stringify({catalogueToolCount:allTools.length,generatedToolPages:generatedTools,toolkitPages:generatedApps,toolkitsInCatalogue:appsData.items.length}));
