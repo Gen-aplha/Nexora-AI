@@ -4,156 +4,28 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
-<title>Apps & Integrations — NEXORA AI</title>
+<title>Integrations — NEXORA AI</title>
 <style>
-:root{color-scheme:light;--ink:#202124;--muted:#6b6d73;--line:#e6e7eb;--soft:#f7f7f8;--purple:#7651d5;--purple-soft:#f1edfc;--surface:#fff}
+:root{color-scheme:light;--ink:#202124;--muted:#6b6d73;--line:#e6e7eb;--purple:#7651d5;--surface:#fff}
 *{box-sizing:border-box}body{margin:0;background:var(--surface);color:var(--ink);font:15px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
-button,input{font:inherit}button{cursor:pointer}
-.top{height:68px;display:flex;align-items:center;gap:14px;padding:0 max(18px,calc((100vw - 1120px)/2));border-bottom:1px solid var(--line);position:sticky;top:0;background:#fff;z-index:5}
-.back{width:42px;height:42px;border:0;border-radius:50%;background:#f5f5f6;font-size:22px;color:#242424}.brand{font-size:18px;font-weight:800;letter-spacing:-.5px}.brand span{color:var(--purple)}.top-spacer{flex:1}.back-chat{border:1px solid var(--line);background:#fff;border-radius:22px;padding:9px 15px;color:#333;font-weight:600;text-decoration:none}
-main{max-width:1080px;margin:0 auto;padding:42px 24px 70px}.eyebrow{font-size:11px;letter-spacing:1.5px;font-weight:800;color:var(--purple);margin:0 0 9px}.intro h1{font-size:34px;line-height:1.15;letter-spacing:-1.2px;margin:0 0 10px}.intro p{color:var(--muted);margin:0;max-width:650px;font-size:15px}
-.search-row{margin:28px 0 20px;position:relative}.search-row svg{position:absolute;left:17px;top:50%;transform:translateY(-50%);width:20px;height:20px;stroke:#777;fill:none;stroke-width:2}.search{width:100%;height:54px;border:1px solid #dedfe4;border-radius:16px;padding:0 16px 0 48px;background:#fff;outline:none;font-size:15px}.search:focus{border-color:#9b84e3;box-shadow:0 0 0 3px #7651d51a}
-.filters{display:flex;gap:8px;overflow:auto;padding:2px 0 12px;scrollbar-width:none}.filters::-webkit-scrollbar{display:none}.filter{border:1px solid var(--line);background:#fff;color:#555;border-radius:24px;padding:9px 16px;white-space:nowrap;font-weight:650;font-size:13px}.filter.active{background:var(--purple);border-color:var(--purple);color:white}
-.section-head{display:flex;align-items:center;justify-content:space-between;margin:20px 0 14px}.section-head h2{font-size:18px;letter-spacing:-.3px;margin:0}.count{font-size:12px;color:var(--muted)}
-.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}.app-card{border:1px solid var(--line);border-radius:17px;padding:16px;min-height:160px;display:flex;flex-direction:column;background:#fff;transition:border-color .15s,box-shadow .15s}.app-card:hover{border-color:#c8b9ef;box-shadow:0 5px 20px #21134d0a}.app-top{display:flex;align-items:center;gap:12px}.app-icon{width:44px;height:44px;flex:0 0 44px;display:grid;place-items:center;border-radius:13px;background:#f5f5f7;overflow:hidden}.app-icon img{width:26px;height:26px;object-fit:contain}.app-icon .fallback{font-size:18px;font-weight:800;color:var(--app-color,#555)}.app-name{font-size:14px;font-weight:750;line-height:1.25}.app-category{font-size:11px;color:var(--muted);margin-top:3px}.app-desc{font-size:12px;color:#73757b;margin:13px 0 15px;min-height:34px}.app-bottom{display:flex;align-items:center;justify-content:space-between;margin-top:auto}.status{font-size:10px;color:#8a8790}.connect{border:1px solid #ddd6ef;background:#faf9fe;color:#6045b2;border-radius:20px;padding:7px 13px;font-size:11px;font-weight:750}.connect:disabled{opacity:.8;cursor:default}
-.empty{display:none;text-align:center;padding:44px 12px;color:var(--muted);border:1px dashed var(--line);border-radius:16px}.foot{margin-top:30px;padding-top:18px;border-top:1px solid var(--line);font-size:12px;color:#85858b;text-align:center}
-.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#24212c;color:white;padding:12px 17px;border-radius:12px;font-size:13px;box-shadow:0 8px 30px #0003;transition:.2s;z-index:10;max-width:calc(100vw - 32px);text-align:center}.toast.show{opacity:1;transform:translate(-50%,0)}
-@media(max-width:760px){main{padding:30px 16px 55px}.intro h1{font-size:29px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.app-card{padding:13px;min-height:166px}.app-desc{font-size:11px}.top{padding:0 14px}}
-@media(max-width:420px){.grid{grid-template-columns:1fr}.app-card{min-height:140px}.app-desc{min-height:0}.back-chat{padding:8px 11px;font-size:12px}}
+.top{height:68px;display:flex;align-items:center;gap:14px;padding:0 max(18px,calc((100vw - 960px)/2));border-bottom:1px solid var(--line)}
+.back{width:42px;height:42px;border:0;border-radius:50%;background:#f5f5f6;font-size:22px;color:#242424;cursor:pointer}.brand{font-size:18px;font-weight:800;letter-spacing:-.5px}.brand span{color:var(--purple)}.spacer{flex:1}.back-chat{border:1px solid var(--line);background:#fff;border-radius:22px;padding:9px 15px;color:#333;font-weight:600;text-decoration:none}
+main{max-width:900px;margin:0 auto;padding:54px 22px 70px}.eyebrow{font-size:11px;letter-spacing:1.5px;font-weight:800;color:var(--purple);margin:0 0 10px}.intro h1{font-size:34px;line-height:1.15;letter-spacing:-1.2px;margin:0 0 12px}.intro p{color:var(--muted);margin:0;max-width:650px}
+.panel{margin-top:30px;padding:24px;border:1px solid #e3dcf6;border-radius:20px;background:linear-gradient(135deg,#faf8ff,#fff)}.tag{display:inline-block;padding:5px 9px;border-radius:20px;background:#f0ebfc;color:#6749bd;font-size:10px;font-weight:850;letter-spacing:.8px}.panel h2{font-size:22px;margin:14px 0 7px}.panel p{color:#686976;font-size:14px;margin:0 0 18px}.open{display:inline-block;padding:12px 18px;border-radius:24px;background:var(--purple);color:white;text-decoration:none;font-size:13px;font-weight:800}.note{margin-top:22px;padding:15px 17px;border:1px solid var(--line);border-radius:14px;color:#777;font-size:12px}
+@media(max-width:600px){main{padding:36px 17px 55px}.intro h1{font-size:29px}.panel{padding:19px}.top{padding:0 14px}.back-chat{padding:8px 11px;font-size:12px}}
 </style>
 </head>
 <body>
-<header class="top"><button class="back" onclick="history.length>1?history.back():location.href='chat.html'" aria-label="Go back">←</button><div class="brand">NEXORA <span>AI</span></div><div class="top-spacer"></div><a class="back-chat" href="chat.html">Back to chat</a></header>
+<header class="top"><button class="back" onclick="history.length>1?history.back():location.href='chat.html'" aria-label="Go back">←</button><div class="brand">NEXORA <span>AI</span></div><div class="spacer"></div><a class="back-chat" href="chat.html">Back to chat</a></header>
 <main>
-<section class="intro"><p class="eyebrow">NEXORA AI · CONNECTED WORKSPACE</p><h1>Apps & integrations</h1><p>Explore the services you can connect with NEXORA AI. Search apps or browse by category to find the tools you use every day.</p></section>
-<div class="search-row"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/></svg><input class="search" id="appSearch" type="search" placeholder="Search apps..." aria-label="Search apps"></div>
-<nav class="filters" id="filters" aria-label="App categories">
-<button class="filter active" data-filter="All">All</button><button class="filter" data-filter="Featured">Featured</button><button class="filter" data-filter="Google">Google</button><button class="filter" data-filter="Microsoft">Microsoft</button><button class="filter" data-filter="Productivity">Productivity</button><button class="filter" data-filter="Developer">Developer</button><button class="filter" data-filter="Design">Design</button><button class="filter" data-filter="Business">Business</button><button class="filter" data-filter="Communication">Communication</button>
-</nav>
-<div class="section-head"><h2 id="sectionTitle">Explore apps</h2><span class="count" id="appCount"></span></div>
-<section class="grid" id="appGrid" aria-live="polite"></section><div class="empty" id="emptyState">No apps match your search. Try another name or category.</div>
-<section style="margin:30px 0 24px;padding:20px;border:1px solid #e3dcf6;border-radius:18px;background:linear-gradient(135deg,#faf8ff,#fff)">
- <p style="margin:0 0 6px;color:#7651d5;font-size:11px;font-weight:850;letter-spacing:1.3px">NEW · SEPARATE BETA SYSTEM</p>
- <h2 style="margin:0 0 7px;font-size:19px">Composio Connect</h2>
- <p style="margin:0 0 14px;color:#686976;font-size:13px">Try the new secure account-connection system, starting with Gmail. Your existing integrations above remain unchanged.</p>
- <a href="composio.html" style="display:inline-block;padding:10px 16px;border-radius:22px;background:#7651d5;color:#fff;text-decoration:none;font-size:12px;font-weight:800">Open Composio Connect →</a>
+<section class="intro"><p class="eyebrow">NEXORA AI · CONNECTED WORKSPACE</p><h1>Integrations</h1><p>Connect your accounts securely to use them with NEXORA AI. Integrations are being added and tested one at a time.</p></section>
+<section class="panel">
+<span class="tag">CURRENT CONNECTION SYSTEM</span>
+<h2>Composio Connect</h2>
+<p>Connect supported services through Composio. Gmail account connection is verified; Gmail actions are being built next.</p>
+<a class="open" href="composio.html">Open Composio Connect →</a>
 </section>
-<footer class="foot">Connect a service to authorize your own account. NEXORA uses a secure backend connection; each provider must be configured and approved before its tools become available.</footer>
-</main><div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script>
-const API_URL="https://nexora-ai-backend-v2.mayankhindubro.workers.dev";
-const SUPABASE_URL="https://jtwzxboewbzyuhlrfwnf.supabase.co";
-const SUPABASE_PUBLISHABLE_KEY="sb_publishable_EXZz3Lkvb9bB1I9huTQTeQ_rd6IMX2C";
-const supabaseClient=window.supabase?.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
-let currentSession=null;
-const apps=[
-{name:"Gmail",slug:"gmail",color:"#EA4335",cat:"Google",desc:"Find messages and prepare email drafts.",featured:true},
-{name:"Google Drive",slug:"googledrive",color:"#0F9D58",cat:"Google",desc:"Find and work with your cloud files.",featured:true},
-{name:"Google Calendar",slug:"googlecalendar",color:"#4285F4",cat:"Google",desc:"Review events and plan your schedule.",featured:true},
-{name:"Google Contacts",slug:"googlecontacts",color:"#4285F4",cat:"Google",desc:"Access and organize contact information."},
-{name:"Google Docs",slug:"googledocs",color:"#4285F4",cat:"Productivity",desc:"Create and work with documents."},
-{name:"Google Sheets",slug:"googlesheets",color:"#0F9D58",cat:"Productivity",desc:"Work with spreadsheets and data."},
-{name:"Google Slides",slug:"googleslides",color:"#F4B400",cat:"Productivity",desc:"Build and refine presentations."},
-{name:"Microsoft Outlook",slug:"microsoftoutlook",color:"#0078D4",cat:"Microsoft",desc:"Work with email and calendar."},
-{name:"OneDrive",slug:"microsoftonedrive",color:"#0078D4",cat:"Microsoft",desc:"Browse and manage cloud files."},
-{name:"Microsoft Teams",slug:"microsoftteams",color:"#6264A7",cat:"Microsoft",desc:"Bring team conversations into your workflow."},
-{name:"SharePoint",slug:"microsoftsharepoint",color:"#038387",cat:"Microsoft",desc:"Find shared company content."},
-{name:"GitHub",slug:"github",color:"#24292F",cat:"Developer",desc:"Explore repositories, issues and pull requests.",featured:true},
-{name:"GitLab",slug:"gitlab",color:"#FC6D26",cat:"Developer",desc:"Work with projects and source code."},
-{name:"Slack",slug:"slack",color:"#611F69",cat:"Communication",desc:"Search team messages and shared context.",featured:true},
-{name:"Discord",slug:"discord",color:"#5865F2",cat:"Communication",desc:"Bring community conversations together."},
-{name:"Telegram",slug:"telegram",color:"#26A5E4",cat:"Communication",desc:"Connect messaging workflows."},
-{name:"WhatsApp",slug:"whatsapp",color:"#25D366",cat:"Communication",desc:"Messaging integration listing."},
-{name:"Zoom",slug:"zoom",color:"#2D8CFF",cat:"Communication",desc:"Meetings and video collaboration."},
-{name:"Notion",slug:"notion",color:"#111111",cat:"Productivity",desc:"Search notes, docs and team knowledge.",featured:true},
-{name:"Dropbox",slug:"dropbox",color:"#0061FF",cat:"Productivity",desc:"Find and organize stored files."},
-{name:"Box",slug:"box",color:"#0061D5",cat:"Productivity",desc:"Access business content securely."},
-{name:"Trello",slug:"trello",color:"#0052CC",cat:"Productivity",desc:"Track tasks and project boards."},
-{name:"Asana",slug:"asana",color:"#F06A6A",cat:"Productivity",desc:"Coordinate tasks and team projects."},
-{name:"Jira",slug:"jira",color:"#1868DB",cat:"Developer",desc:"Track software work and issues."},
-{name:"Linear",slug:"linear",color:"#5E6AD2",cat:"Developer",desc:"Manage product and engineering tasks."},
-{name:"Canva",slug:"canva",color:"#00C4CC",cat:"Design",desc:"Create visual content and designs.",featured:true},
-{name:"Figma",slug:"figma",color:"#F24E1E",cat:"Design",desc:"Collaborate on interface designs."},
-{name:"Miro",slug:"miro",color:"#FFD02F",cat:"Design",desc:"Collaborate on boards and diagrams."},
-{name:"Adobe Acrobat",slug:"adobeacrobatreader",color:"#EC1C24",cat:"Design",desc:"Work with PDF documents."},
-{name:"Airtable",slug:"airtable",color:"#18BFFF",cat:"Business",desc:"Organize data in flexible workspaces."},
-{name:"HubSpot",slug:"hubspot",color:"#FF7A59",cat:"Business",desc:"Work with customer and sales data."},
-{name:"Salesforce",slug:"salesforce",color:"#00A1E0",cat:"Business",desc:"Customer relationship workflows."},
-{name:"Shopify",slug:"shopify",color:"#7AB55C",cat:"Business",desc:"Manage store and commerce information."},
-{name:"Stripe",slug:"stripe",color:"#635BFF",cat:"Business",desc:"Payments and revenue information."},
-{name:"WordPress",slug:"wordpress",color:"#21759B",cat:"Business",desc:"Manage website content."},
-{name:"Zapier",slug:"zapier",color:"#FF4A00",cat:"Productivity",desc:"Connect automated workflows."},
-{name:"Make",slug:"make",color:"#6D00CC",cat:"Productivity",desc:"Build visual automations."},
-{name:"Monday.com",slug:"monday",color:"#6161FF",cat:"Business",desc:"Coordinate team work and projects."},
-{name:"Todoist",slug:"todoist",color:"#E44332",cat:"Productivity",desc:"Organize tasks and reminders."}
-];
-const grid=document.getElementById("appGrid"),search=document.getElementById("appSearch"),empty=document.getElementById("emptyState"),count=document.getElementById("appCount"),title=document.getElementById("sectionTitle"),toast=document.getElementById("toast");
-let active="All",toastTimer;
-function render(){
- const term=search.value.trim().toLowerCase();
- const visible=apps.filter(a=>(active==="All"||(active==="Featured"?a.featured:a.cat===active))&&(a.name.toLowerCase().includes(term)||a.desc.toLowerCase().includes(term)||a.cat.toLowerCase().includes(term)));
- grid.innerHTML=visible.map(a=>'<article class="app-card"><div class="app-top"><div class="app-icon" style="--app-color:'+a.color+'"><img loading="lazy" src="https://cdn.simpleicons.org/'+a.slug+'" alt="" onerror="this.remove();this.parentElement.innerHTML=\'<span class=&quot;fallback&quot;>'+a.name.charAt(0)+'</span>\'"></div><div><div class="app-name">'+a.name+'</div><div class="app-category">'+a.cat+'</div></div></div><p class="app-desc">'+a.desc+'</p><div class="app-bottom"><span class="status" id="status-'+a.slug+'">'+(a.slug==="gmail"?"Checking connection…":"Setup required")+'</span>'+(a.slug==="gmail"?'<a class="connect" href="integration.html?app=gmail">Setup</a>':'')+'<button class="connect" type="button" data-app="'+a.name+'" data-slug="'+a.slug+'">'+"Connect"+'</button></div></article>').join("");
- count.textContent=visible.length+" apps";
- empty.style.display=visible.length?"none":"block";
- grid.style.display=visible.length?"grid":"none";
- title.textContent=active==="All"?"Explore apps":active==="Featured"?"Featured apps":active+" apps";
-}
-document.getElementById("filters").addEventListener("click",e=>{const b=e.target.closest("[data-filter]");if(!b)return;active=b.dataset.filter;document.querySelectorAll(".filter").forEach(x=>x.classList.toggle("active",x===b));render()});
-search.addEventListener("input",render);
-async function api(action,extra={}){
- if(!currentSession?.access_token)throw new Error("Please sign in to your NEXORA AI account first.");
- const response=await fetch(API_URL,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+currentSession.access_token},body:JSON.stringify({action,...extra})});
- const data=await response.json().catch(()=>({}));
- if(!response.ok||data.error)throw new Error(data.error||"The request could not be completed.");
- return data;
-}
-function notify(message){toast.textContent=message;toast.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove("show"),4200);}
-async function refreshGmailStatus(){
- const status=document.getElementById("status-gmail"),button=grid.querySelector('[data-slug="gmail"]');
- if(!status||!button)return;
- if(!currentSession?.access_token){status.textContent="Sign in to connect";button.textContent="Connect";return;}
- try{
-  const data=await api("integration_status");
-  const connection=(data.connections||[]).find(x=>x.provider==="google");
-  if(connection){status.textContent="Connected · "+connection.account_email;button.textContent="Disconnect";button.dataset.connected="true";}
-  else{status.textContent="Not connected";button.textContent="Connect";button.dataset.connected="false";}
- }catch(error){status.textContent="Unable to check status";button.textContent="Connect";console.warn("Gmail status:",error.message);}
-}
-grid.addEventListener("click",async e=>{
- const b=e.target.closest("[data-app]");if(!b)return;
- if(b.dataset.slug!=="gmail"){location.href="integration.html?app="+encodeURIComponent(b.dataset.slug);return;}
- b.disabled=true;
- try{
-  if(b.dataset.connected==="true"){
-   if(!confirm("Disconnect Gmail from NEXORA AI?"))return;
-   await api("integration_disconnect",{provider:"google"});
-   notify("Gmail disconnected from NEXORA AI.");
-   await refreshGmailStatus();
- await refreshAllStatuses();
-  }else{
-   const data=await api("integration_connect",{provider:"google"});
-   if(!data.url)throw new Error("Google did not return a connection link.");
-   location.href=data.url;
-  }
- }catch(error){notify(error.message);}
- finally{b.disabled=false;}
-});
-async function refreshAllStatuses(){
- const providerMap={gmail:"google",googledrive:"google",googlecalendar:"google",googlecontacts:"google",googledocs:"google",googlesheets:"google",googleslides:"google",microsoftoutlook:"microsoft",microsoftonedrive:"microsoft",microsoftteams:"microsoft",microsoftsharepoint:"microsoft",github:"github",gitlab:"gitlab",slack:"slack",discord:"discord",zoom:"zoom",notion:"notion",dropbox:"dropbox",box:"box",asana:"asana",jira:"jira",linear:"linear",canva:"canva",figma:"figma",miro:"miro",airtable:"airtable",hubspot:"hubspot",salesforce:"salesforce",monday:"monday",todoist:"todoist",wordpress:"wordpress"};
- if(!currentSession?.access_token){apps.forEach(a=>{const s=document.getElementById("status-"+a.slug);if(s)s.textContent=providerMap[a.slug]?"Sign in to connect":"Connection setup pending"});return;}
- try{
-  const data=await api("integration_status"),connections=data.connections||[];
-  apps.forEach(a=>{const s=document.getElementById("status-"+a.slug);if(!s)return;const provider=providerMap[a.slug];if(!provider){s.textContent="Special connection setup";return;}const c=connections.find(x=>x.provider===provider);s.textContent=c?"Connected · "+(c.account_email||"account"):"Not connected";});
- }catch(e){console.warn("Integration status:",e.message);}
-}
-async function initIntegrations(){
- if(!supabaseClient){notify("Sign-in service could not load. Refresh and try again.");return;}
- try{const {data}=await supabaseClient.auth.getSession();currentSession=data?.session||null;}
- catch(error){console.warn("Could not read NEXORA sign-in:",error);}
- await refreshGmailStatus();
-}
-render();
-initIntegrations();
-</script>
-</body></html>
+<div class="note">Only services shown in Composio Connect are available for connection. More integrations will appear as they are implemented and tested.</div>
+</main>
+</body>
+</html>
