@@ -1,4 +1,4 @@
-name: Generate individual app integration pages
+name: Generate individual Composio tool pages
 
 on:
   workflow_dispatch:
@@ -29,7 +29,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Generate one HTML file per Composio app
+      - name: Generate one HTML page per Composio tool
         run: node scripts/generate-integration-pages.mjs
       - name: Commit generated pages
         run: |
@@ -37,11 +37,11 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git fetch origin main
           git rebase origin/main
-          git add -- '*-integration.html'
+          git add -- '*-integration.html' '*-tool.html'
           if git diff --cached --quiet; then
             echo "No generated page changes."
           else
-            git commit -m "Generate individual Composio integration pages"
+            git commit -m "Generate individual Composio tool connection pages"
             for attempt in 1 2 3; do
               if git push; then
                 exit 0
