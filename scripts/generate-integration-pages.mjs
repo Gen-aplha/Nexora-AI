@@ -56,7 +56,13 @@ const appsData=await appsResponse.json(), firstToolsData=await firstToolsRespons
 if(!Array.isArray(appsData.items)||!Array.isArray(firstToolsData.items))throw new Error("Composio returned an unexpected catalogue format.");
 const allTools=[...firstToolsData.items];
 let nextCursor=firstToolsData.next_cursor||null;
+const seenCursors=new Set();
+let cataloguePages=1;
 while(nextCursor){
+ if(seenCursors.has(nextCursor))throw new Error("Composio repeated a catalogue cursor; stopping to avoid duplicate pages.");
+ if(cataloguePages>=200)throw new Error("Composio catalogue exceeded the 200-page safety limit.");
+ seenCursors.add(nextCursor);
+ cataloguePages++;
  const pageResponse=await fetch(BASE+"/api/tools?cursor="+encodeURIComponent(nextCursor));
  if(!pageResponse.ok)throw new Error("Tool catalogue page failed: HTTP "+pageResponse.status+" "+(await pageResponse.text()));
  const pageData=await pageResponse.json();
