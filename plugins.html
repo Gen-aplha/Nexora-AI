@@ -124,6 +124,7 @@ grid.addEventListener("click",async e=>{
    await api("integration_disconnect",{provider:"google"});
    notify("Gmail disconnected from NEXORA AI.");
    await refreshGmailStatus();
+ await refreshAllStatuses();
   }else{
    const data=await api("integration_connect",{provider:"google"});
    if(!data.url)throw new Error("Google did not return a connection link.");
@@ -132,6 +133,14 @@ grid.addEventListener("click",async e=>{
  }catch(error){notify(error.message);}
  finally{b.disabled=false;}
 });
+async function refreshAllStatuses(){
+ const providerMap={gmail:"google",googledrive:"google",googlecalendar:"google",googlecontacts:"google",googledocs:"google",googlesheets:"google",googleslides:"google",microsoftoutlook:"microsoft",microsoftonedrive:"microsoft",microsoftteams:"microsoft",microsoftsharepoint:"microsoft",github:"github",gitlab:"gitlab",slack:"slack",discord:"discord",zoom:"zoom",notion:"notion",dropbox:"dropbox",box:"box",asana:"asana",jira:"jira",linear:"linear",canva:"canva",figma:"figma",miro:"miro",airtable:"airtable",hubspot:"hubspot",salesforce:"salesforce",monday:"monday",todoist:"todoist",wordpress:"wordpress"};
+ if(!currentSession?.access_token){apps.forEach(a=>{const s=document.getElementById("status-"+a.slug);if(s)s.textContent=providerMap[a.slug]?"Sign in to connect":"Connection setup pending"});return;}
+ try{
+  const data=await api("integration_status"),connections=data.connections||[];
+  apps.forEach(a=>{const s=document.getElementById("status-"+a.slug);if(!s)return;const provider=providerMap[a.slug];if(!provider){s.textContent="Special connection setup";return;}const c=connections.find(x=>x.provider===provider);s.textContent=c?"Connected · "+(c.account_email||"account"):"Not connected";});
+ }catch(e){console.warn("Integration status:",e.message);}
+}
 async function initIntegrations(){
  if(!supabaseClient){notify("Sign-in service could not load. Refresh and try again.");return;}
  try{const {data}=await supabaseClient.auth.getSession();currentSession=data?.session||null;}
