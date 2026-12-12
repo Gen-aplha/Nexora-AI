@@ -88,7 +88,7 @@ search.addEventListener("input",render);
 grid.addEventListener("click",async e=>{
  const button=e.target.closest("button[data-connect]");if(!button)return;
  const toolkit=button.dataset.connect;
- if(button.dataset.connected==="1"){
+ if(button.dataset.connected==="1"||button.textContent.trim()==="Disconnect"){
   const connectedAccountId=button.dataset.accountId;
   if(!connectedAccountId){alert("Could not identify this connected account. Refresh the Apps page and try again.");return;}
   button.disabled=true;button.textContent="Disconnecting…";
