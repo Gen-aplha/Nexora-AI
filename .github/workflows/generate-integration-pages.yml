@@ -35,5 +35,6 @@ jobs:
             echo "No generated page changes."
           else
             git commit -m "Generate individual Composio integration pages"
+            git pull --rebase origin main
             git push
           fi
