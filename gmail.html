@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f7f5fc"><title>Gmail — NEXORA AI</title>
+<style>
+:root{color-scheme:light;--ink:#24212c;--muted:#74717e;--line:#e8e4ef;--purple:#7651d5;--soft:#f7f5fc;--white:#fff}
+*{box-sizing:border-box}body{margin:0;background:var(--soft);color:var(--ink);font:15px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+header{height:64px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:14px;padding:0 max(16px,calc((100vw - 1000px)/2));position:sticky;top:0;z-index:2}
+a{color:var(--purple);text-decoration:none}.brand{font-weight:850;letter-spacing:-.4px}.brand span{color:var(--purple)}.back{color:var(--ink);background:#f3f1f7;border-radius:20px;padding:8px 13px}.wrap{max-width:1000px;margin:28px auto;padding:0 16px 50px}
+h1{font-size:28px;letter-spacing:-.7px;margin:0 0 4px}.muted{color:var(--muted)}.topline{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:17px;padding:18px;margin:14px 0;box-shadow:0 5px 22px #27144b08}
+button,input,textarea{font:inherit}button{cursor:pointer;border:0}.primary{background:var(--purple);color:#fff;border-radius:11px;padding:11px 16px;font-weight:700}.secondary{background:#f2eefb;color:#5e43b2;border:1px solid #e4dcf5;border-radius:10px;padding:9px 13px;font-weight:650}.danger{background:#fff0f1;color:#a22c42;border:1px solid #f4d4d9;border-radius:10px;padding:9px 13px}
+input,textarea{width:100%;border:1px solid #ded9e8;border-radius:10px;padding:11px 12px;background:#fff;color:var(--ink);outline:none}input:focus,textarea:focus{border-color:#9a80e3;box-shadow:0 0 0 3px #7651d51a}textarea{min-height:150px;resize:vertical}
+.searchrow{display:flex;gap:8px}.searchrow input{flex:1;min-width:0}.message{border:1px solid var(--line);border-radius:12px;padding:13px;margin-top:9px;cursor:pointer}.message:hover{border-color:#bba9eb;background:#fcfbff}.subject{font-weight:750}.meta{font-size:12px;color:var(--muted);margin-top:3px}.snippet{font-size:13px;color:#666270;margin-top:5px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field{display:grid;gap:6px;margin:10px 0}.field label{font-size:12px;font-weight:700;color:#5f5a69}.actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.status{font-size:13px;color:var(--muted);margin-top:10px;white-space:pre-wrap}.hidden{display:none!important}.readbody{white-space:pre-wrap;overflow-wrap:anywhere;background:#faf9fc;border:1px solid var(--line);border-radius:12px;padding:14px;max-height:420px;overflow:auto}.small{font-size:12px}.badge{display:inline-block;border-radius:20px;background:#f0ebfb;color:#6147b5;padding:4px 9px;font-size:11px;font-weight:700}
+@media(max-width:600px){.grid{grid-template-columns:1fr}.panel{padding:14px}.wrap{margin-top:20px}h1{font-size:24px}.searchrow{flex-direction:column}}
+</style>
+</head>
+<body>
+<header><a class="back" href="plugins.html">← Apps</a><div class="brand">NEXORA <span>AI</span></div><span style="margin-left:auto"><a href="chat.html">Back to chat</a></span></header>
+<main class="wrap">
+<div class="topline"><div><div class="badge">GOOGLE WORKSPACE</div><h1>Gmail</h1><div class="muted">Search messages, read selected emails, and prepare drafts.</div></div><div class="actions"><button id="connect" class="primary">Connect Gmail</button><button id="disconnect" class="danger hidden">Disconnect</button></div></div>
+<section id="accountPanel" class="panel"><strong id="accountTitle">Checking connection…</strong><p id="accountHint" class="muted small">Sign in to NEXORA AI and connect a Google account to begin.</p><div id="status" class="status" role="status" aria-live="polite"></div></section>
+<section id="workspace" class="hidden">
+<div class="panel"><h2 style="margin:0 0 10px;font-size:18px">Search inbox</h2><div class="searchrow"><input id="query" placeholder="e.g. from:someone@gmail.com subject:meeting" maxlength="300"><button id="search" class="primary">Search</button></div><p class="muted small">Search uses Gmail query syntax. Results are limited to 10 messages per search.</p><div id="results"></div></div>
+<div class="panel hidden" id="reader"><div class="actions" style="justify-content:space-between"><h2 id="readSubject" style="font-size:18px;margin:0">Message</h2><button id="closeReader" class="secondary">Close</button></div><div id="readMeta" class="meta"></div><div id="readBody" class="readbody" style="margin-top:12px"></div></div>
+<div class="panel"><h2 style="margin:0 0 8px;font-size:18px">Create a draft</h2><p class="muted small">NEXORA saves this as a Gmail draft. It does not send the email.</p><div class="field"><label for="to">To</label><input id="to" type="email" maxlength="254" placeholder="recipient@example.com"></div><div class="field"><label for="subject">Subject</label><input id="subject" maxlength="250" placeholder="Email subject"></div><div class="field"><label for="body">Message</label><textarea id="body" maxlength="20000" placeholder="Write your email…"></textarea></div><div class="actions"><button id="saveDraft" class="primary">Save to Gmail drafts</button><button id="clearDraft" class="secondary">Clear</button></div></div>
+</section>
+<section class="panel small muted">Privacy: Gmail content is retrieved only when you request it and is not added to NEXORA chat history by this page. Disconnecting revokes the stored Google token when possible. Only connect an account you own or are authorised to use.</section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const API_URL="https://nexora-ai-backend-v2.mayankhindubro.workers.dev";
+const SUPABASE_URL="https://jtwzxboewbzyuhlrfwnf.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY="sb_publishable_EXZz3Lkvb9bB1I9huTQTeQ_rd6IMX2C";
+const sb=window.supabase?.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+let session=null,connected=false;
+const $=id=>document.getElementById(id);
+function status(t){$("status").textContent=t||""}
+async function api(action,extra={}){if(!session?.access_token)throw new Error("Please sign in to your NEXORA AI account first.");const r=await fetch(API_URL,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+session.access_token},body:JSON.stringify({action,...extra})});const d=await r.json().catch(()=>({}));if(!r.ok||d.error)throw new Error(d.error||"Request failed.");return d}
+function setConnected(email){connected=true;$("accountTitle").textContent="Connected: "+email;$("accountHint").textContent="Your Gmail account is linked. Search messages or prepare a draft below.";$("connect").classList.add("hidden");$("disconnect").classList.remove("hidden");$("workspace").classList.remove("hidden");status("Gmail is ready.");}
+function setDisconnected(){connected=false;$("accountTitle").textContent="Gmail is not connected";$("accountHint").textContent="Connect your Google account to use the Gmail tools.";$("connect").classList.remove("hidden");$("disconnect").classList.add("hidden");$("workspace").classList.add("hidden");}
+async function refresh(){if(!session?.access_token){setDisconnected();$("accountHint").textContent="Sign in to NEXORA AI first, then connect Gmail.";return;}try{const d=await api("integration_status");const c=(d.connections||[]).find(x=>x.provider==="google");if(c)setConnected(c.account_email);else setDisconnected();}catch(e){setDisconnected();status(e.message)}}
+$("connect").onclick=async()=>{try{status("Opening Google sign-in…");const d=await api("integration_connect",{provider:"google"});if(!d.url)throw new Error("Google did not return a connection URL.");location.href=d.url}catch(e){status(e.message)}};
+$("disconnect").onclick=async()=>{if(!confirm("Disconnect Gmail from NEXORA AI?"))return;try{await api("integration_disconnect",{provider:"google"});setDisconnected();status("Gmail disconnected.")}catch(e){status(e.message)}};
+$("search").onclick=async()=>{const q=$("query").value.trim();if(!q){status("Enter a Gmail search query first.");return;}const b=$("search");b.disabled=true;b.textContent="Searching…";$("results").textContent="";try{const d=await api("gmail_search",{query:q,maxResults:10});const rows=d.messages||[];if(!rows.length){$("results").textContent="No matching messages found.";return;}for(const m of rows){const item=document.createElement("div");item.className="message";const sub=document.createElement("div");sub.className="subject";sub.textContent=m.subject||"(no subject)";const meta=document.createElement("div");meta.className="meta";meta.textContent=(m.from||"Unknown sender")+" · "+(m.date||"");const sn=document.createElement("div");sn.className="snippet";sn.textContent=m.snippet||"";item.append(sub,meta,sn);item.onclick=()=>readMessage(m.id);$("results").append(item)}}catch(e){status(e.message)}finally{b.disabled=false;b.textContent="Search"}};
+async function readMessage(id){status("Loading message…");$("reader").classList.remove("hidden");$("readSubject").textContent="Loading…";$("readMeta").textContent="";$("readBody").textContent="";try{const d=await api("gmail_read",{messageId:id});const m=d.message||{};$("readSubject").textContent=m.subject||"(no subject)";$("readMeta").textContent="From: "+(m.from||"")+" · To: "+(m.to||"")+" · "+(m.date||"");$("readBody").textContent=m.body||m.snippet||"(No readable plain-text body was returned.)";status("Message loaded.")}catch(e){$("reader").classList.add("hidden");status(e.message)}}
+$("closeReader").onclick=()=>$("reader").classList.add("hidden");
+$("saveDraft").onclick=async()=>{const to=$("to").value.trim(),subject=$("subject").value.trim(),body=$("body").value;if(!to||!subject||!body.trim()){status("Fill in To, Subject and Message before saving.");return;}if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to)){status("Enter a valid recipient email address.");return;}const b=$("saveDraft");b.disabled=true;b.textContent="Saving…";try{const d=await api("gmail_create_draft",{to,subject,body});status("Draft saved to Gmail. Draft ID: "+(d.draftId||"created")+". It has not been sent.");}catch(e){status(e.message)}finally{b.disabled=false;b.textContent="Save to Gmail drafts"}};
+$("clearDraft").onclick=()=>{["to","subject","body"].forEach(id=>$(id).value="");status("Draft form cleared.")};
+(async()=>{try{if(!sb)throw new Error("Sign-in service failed to load.");const r=await sb.auth.getSession();session=r.data?.session||null;await refresh()}catch(e){setDisconnected();status(e.message)}})();
+</script>
+</body></html>
