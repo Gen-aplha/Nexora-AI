@@ -20,7 +20,7 @@ jobs:
           fetch-depth: 0
       - name: Remove old generated integration pages
         run: |
-          git rm -f -- '*-integration.html' '*-tool.html'
+          find . -maxdepth 1 -type f \\( -name '*-integration.html' -o -name '*-tool.html' \\) -print0 | xargs -0 -r git rm -f --
       - name: Commit cleanup
         run: |
           git config user.name "github-actions[bot]"
