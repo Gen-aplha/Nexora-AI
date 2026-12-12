@@ -60,17 +60,45 @@ button:disabled{opacity:.6;cursor:wait}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 
-const platformData=[["Google Calendar","googlecalendar","Google"],["Google Drive","googledrive","Google"],["Google Sheets","googlesheets","Google"],["Google Docs","googledocs","Google"],["Google Slides","googleslides","Google"],["Google Contacts","googlecontacts","Google"],["Google Tasks","googletasks","Google"],["Microsoft Outlook","microsoftoutlook","Microsoft"],["Microsoft OneDrive","microsoftonedrive","Microsoft"],["Microsoft Teams","microsoftteams","Microsoft"],["SharePoint","microsoftsharepoint","Microsoft"],["GitHub","github","Developer"],["GitLab","gitlab","Developer"],["Bitbucket","bitbucket","Developer"],["Supabase","supabase","Developer"],["Vercel","vercel","Developer"],["Cloudflare","cloudflare","Developer"],["Slack","slack","Communication"],["Discord","discord","Communication"],["Telegram","telegram","Communication"],["Zoom","zoom","Communication"],["Notion","notion","Productivity"],["Airtable","airtable","Productivity"],["Trello","trello","Productivity"],["Asana","asana","Productivity"],["Jira","jira","Productivity"],["Linear","linear","Productivity"],["ClickUp","clickup","Productivity"],["Monday.com","monday","Productivity"],["Todoist","todoist","Productivity"],["Dropbox","dropbox","Storage"],["Box","box","Storage"],["Canva","canva","Design"],["Figma","figma","Design"],["Miro","miro","Design"],["HubSpot","hubspot","Business"],["Salesforce","salesforce","Business"],["Shopify","shopify","Commerce"],["Stripe","stripe","Commerce"],["WordPress","wordpress","Website"],["Webflow","webflow","Website"],["Wix","wix","Website"],["Zendesk","zendesk","Support"],["Intercom","intercom","Support"],["Freshdesk","freshdesk","Support"],["Calendly","calendly","Scheduling"],["Typeform","typeform","Forms"],["Jotform","jotform","Forms"],["Mailchimp","mailchimp","Marketing"],["Brevo","brevo","Marketing"],["Buffer","buffer","Marketing"],["LinkedIn","linkedin","Social"],["X / Twitter","twitter","Social"],["Reddit","reddit","Social"],["YouTube","youtube","Media"],["Twitch","twitch","Media"],["Zapier","zapier","Automation"],["Make","make","Automation"],["Google Analytics","googleanalytics","Analytics"],["Google Ads","googleads","Marketing"],["Pipedrive","pipedrive","Sales"],["Intercom","intercom","Support"]];
+const CONNECTOR_URL="https://nexora-composio-connect.mayankhindubro.workers.dev";
+let platformData=[];
 const platformGrid=document.getElementById("platformGrid");
 const platformSearch=document.getElementById("platformSearch");
+const platformCount=document.getElementById("platformCount");
+const catalogueStatus=document.getElementById("catalogueStatus");
+function escapeHTML(value){
+ return String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+}
 function renderPlatforms(){
+ if(!platformGrid)return;
  const q=(platformSearch?.value||"").trim().toLowerCase();
- const rows=platformData.filter(p=>p[0].toLowerCase().includes(q)||p[2].toLowerCase().includes(q));
- platformGrid.innerHTML=rows.map(p=>'<div class="platform-item"><div class="platform-letter">'+p[0].charAt(0)+'</div><div style="min-width:0"><div class="platform-name">'+p[0]+'</div><div class="platform-cat">'+p[2]+'</div></div><span class="soon">Coming soon</span></div>').join("");
+ const rows=platformData.filter(p=>(p.name||"").toLowerCase().includes(q)||(p.slug||"").toLowerCase().includes(q)||(p.categories||[]).join(" ").toLowerCase().includes(q)||(p.description||"").toLowerCase().includes(q));
+ platformCount.textContent=platformData.length?("Showing "+rows.length.toLocaleString()+" of "+platformData.length.toLocaleString()+" Composio platforms"):"";
+ platformGrid.innerHTML=rows.map(p=>{
+  const name=escapeHTML(p.name||p.slug),slug=escapeHTML(p.slug||""),category=escapeHTML((p.categories||[]).slice(0,2).join(" · ")||"Integration");
+  const letter=escapeHTML((p.name||p.slug||"?").slice(0,1).toUpperCase());
+  const logo=p.logo&&/^https:\/\//.test(p.logo)?'<img src="'+escapeHTML(p.logo)+'" alt="" loading="lazy" style="width:34px;height:34px;object-fit:contain;border-radius:9px">':'<div class="platform-letter">'+letter+'</div>';
+  const tools=p.tools_count!=null?'<div class="platform-cat">'+Number(p.tools_count).toLocaleString()+' actions/tools</div>':'';
+  return '<div class="platform-item">'+logo+'<div style="min-width:0;flex:1"><div class="platform-name">'+name+'</div><div class="platform-cat">'+category+'</div>'+tools+'</div><span class="soon">Catalogue</span></div>';
+ }).join("");
+ if(!rows.length)platformGrid.innerHTML='<p class="small">No matching platforms found.</p>';
+}
+async function loadPlatformCatalogue(){
+ try{
+  catalogueStatus.textContent="Fetching the live Composio catalogue…";
+  const response=await fetch(CONNECTOR_URL+"/api/toolkits");
+  const data=await response.json();
+  if(!response.ok||!Array.isArray(data.items))throw new Error(data.error||"Catalogue could not be loaded.");
+  platformData=data.items;
+  renderPlatforms();
+  catalogueStatus.textContent="Live Composio catalogue loaded. These entries show available toolkits; each provider still needs its own connection setup and feature testing before NEXORA can use it.";
+ }catch(error){
+  catalogueStatus.textContent="Could not load the live catalogue: "+error.message+". Please refresh this page to retry.";
+ }
 }
 platformSearch?.addEventListener("input",renderPlatforms);
-renderPlatforms();
-\nconst SUPABASE_URL="https://jtwzxboewbzyuhlrfwnf.supabase.co";
+loadPlatformCatalogue();
+const SUPABASE_URL="https://jtwzxboewbzyuhlrfwnf.supabase.co";
 const SUPABASE_PUBLIC_KEY="sb_publishable_EXZz3Lkvb9bB1I9huTQTeQ_rd6IMX2C";
 const CONNECTOR_URL="https://nexora-composio-connect.mayankhindubro.workers.dev";
 const sb=window.supabase?.createClient(SUPABASE_URL,SUPABASE_PUBLIC_KEY);
