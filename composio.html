@@ -26,6 +26,8 @@ button:disabled{opacity:.6;cursor:wait}
 .small{font-size:12px;color:#858591}
 .hidden{display:none!important}
 @media(max-width:520px){main{margin:25px auto;padding:0 14px 44px}h1{font-size:27px}.card{padding:18px}}
+
+.platform-directory{margin-top:20px}.platform-search{width:100%;height:46px;border:1px solid #e4e1ea;border-radius:12px;padding:0 14px;font:inherit;margin:16px 0;outline:none}.platform-search:focus{border-color:#9b84e3}.platform-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}.platform-item{border:1px solid #ebe9ef;border-radius:13px;padding:11px;display:flex;align-items:center;gap:9px;min-width:0}.platform-letter{width:34px;height:34px;flex:0 0 34px;border-radius:10px;background:#f1eff7;color:#6044bd;display:grid;place-items:center;font-weight:850}.platform-name{font-size:12px;font-weight:750;line-height:1.3;overflow-wrap:anywhere}.platform-cat{font-size:10px;color:#858591;margin-top:3px}.soon{margin-left:auto;font-size:9px;color:#7b748a;background:#f5f3f8;border-radius:20px;padding:4px 6px;white-space:nowrap}@media(max-width:650px){.platform-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:390px){.platform-grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -57,7 +59,18 @@ button:disabled{opacity:.6;cursor:wait}
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-const SUPABASE_URL="https://jtwzxboewbzyuhlrfwnf.supabase.co";
+
+const platformData=[["Google Calendar","googlecalendar","Google"],["Google Drive","googledrive","Google"],["Google Sheets","googlesheets","Google"],["Google Docs","googledocs","Google"],["Google Slides","googleslides","Google"],["Google Contacts","googlecontacts","Google"],["Google Tasks","googletasks","Google"],["Microsoft Outlook","microsoftoutlook","Microsoft"],["Microsoft OneDrive","microsoftonedrive","Microsoft"],["Microsoft Teams","microsoftteams","Microsoft"],["SharePoint","microsoftsharepoint","Microsoft"],["GitHub","github","Developer"],["GitLab","gitlab","Developer"],["Bitbucket","bitbucket","Developer"],["Supabase","supabase","Developer"],["Vercel","vercel","Developer"],["Cloudflare","cloudflare","Developer"],["Slack","slack","Communication"],["Discord","discord","Communication"],["Telegram","telegram","Communication"],["Zoom","zoom","Communication"],["Notion","notion","Productivity"],["Airtable","airtable","Productivity"],["Trello","trello","Productivity"],["Asana","asana","Productivity"],["Jira","jira","Productivity"],["Linear","linear","Productivity"],["ClickUp","clickup","Productivity"],["Monday.com","monday","Productivity"],["Todoist","todoist","Productivity"],["Dropbox","dropbox","Storage"],["Box","box","Storage"],["Canva","canva","Design"],["Figma","figma","Design"],["Miro","miro","Design"],["HubSpot","hubspot","Business"],["Salesforce","salesforce","Business"],["Shopify","shopify","Commerce"],["Stripe","stripe","Commerce"],["WordPress","wordpress","Website"],["Webflow","webflow","Website"],["Wix","wix","Website"],["Zendesk","zendesk","Support"],["Intercom","intercom","Support"],["Freshdesk","freshdesk","Support"],["Calendly","calendly","Scheduling"],["Typeform","typeform","Forms"],["Jotform","jotform","Forms"],["Mailchimp","mailchimp","Marketing"],["Brevo","brevo","Marketing"],["Buffer","buffer","Marketing"],["LinkedIn","linkedin","Social"],["X / Twitter","twitter","Social"],["Reddit","reddit","Social"],["YouTube","youtube","Media"],["Twitch","twitch","Media"],["Zapier","zapier","Automation"],["Make","make","Automation"],["Google Analytics","googleanalytics","Analytics"],["Google Ads","googleads","Marketing"],["Pipedrive","pipedrive","Sales"],["Intercom","intercom","Support"]];
+const platformGrid=document.getElementById("platformGrid");
+const platformSearch=document.getElementById("platformSearch");
+function renderPlatforms(){
+ const q=(platformSearch?.value||"").trim().toLowerCase();
+ const rows=platformData.filter(p=>p[0].toLowerCase().includes(q)||p[2].toLowerCase().includes(q));
+ platformGrid.innerHTML=rows.map(p=>'<div class="platform-item"><div class="platform-letter">'+p[0].charAt(0)+'</div><div style="min-width:0"><div class="platform-name">'+p[0]+'</div><div class="platform-cat">'+p[2]+'</div></div><span class="soon">Coming soon</span></div>').join("");
+}
+platformSearch?.addEventListener("input",renderPlatforms);
+renderPlatforms();
+\nconst SUPABASE_URL="https://jtwzxboewbzyuhlrfwnf.supabase.co";
 const SUPABASE_PUBLIC_KEY="sb_publishable_EXZz3Lkvb9bB1I9huTQTeQ_rd6IMX2C";
 const CONNECTOR_URL="https://nexora-composio-connect.mayankhindubro.workers.dev";
 const sb=window.supabase?.createClient(SUPABASE_URL,SUPABASE_PUBLIC_KEY);
