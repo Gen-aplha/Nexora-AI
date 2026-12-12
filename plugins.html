@@ -55,11 +55,40 @@ let apps=[],category="All";
 function safe(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function pageSlug(v){return String(v??"").toLowerCase().replace(/[^a-z0-9-]/g,"-").replace(/-+/g,"-").replace(/^-|-$/g,"");}
 function categoryFor(p){const c=(p.categories||[]).join(" ").toLowerCase();if(/mail|communication|chat|messaging/.test(c))return "Communication";if(/productivity|calendar|task|project|document/.test(c))return "Productivity";if(/developer|development|code|github|cloud/.test(c))return "Developer tools";if(/marketing|crm|sales|advertis/.test(c))return "Marketing";if(/analytics|data|database|business intelligence/.test(c))return "Data & analytics";return "Other";}
-function render(){const q=search.value.trim().toLowerCase();const rows=apps.filter(p=>{const hay=[p.name,p.slug,p.description,...(p.categories||[])].join(" ").toLowerCase();const featured=/gmail|slack|google|github|notion|microsoft/i.test((p.name||"")+" "+(p.slug||""));return (!q||hay.includes(q))&&(category==="All"||(category==="Featured"?featured:categoryFor(p)===category));});count.textContent=rows.length.toLocaleString()+" apps";title.textContent=category==="All"?"All apps":category==="Featured"?"Featured apps":category+" apps";grid.innerHTML=rows.map(p=>{const n=safe(p.name||p.slug||"App"),desc=safe(p.description||"Connect this service through the integration directory."),cats=safe((p.categories||[]).slice(0,2).join(" · ")||"App"),logo=p.logo&&/^https:\/\//.test(p.logo)?'<img src="'+safe(p.logo)+'" alt="" loading="lazy">':safe((p.name||p.slug||"?").slice(0,1).toUpperCase());return '<article class="app"><div class="app-top"><div class="logo">'+logo+'</div><div style="min-width:0"><div class="name">'+n+'</div><div class="category">'+cats+'</div></div></div><p class="description">'+desc+'</p><div class="app-bottom"><span class="tools">'+(p.tools_count??"—")+' actions</span><button class="connect" type="button" data-connect="'+safe(p.slug)+'">Connect</button></div></article>';}).join("");if(!rows.length)grid.innerHTML='<div class="empty">No apps found. Try another search.</div>';}
+function render(){const q=search.value.trim().toLowerCase();const rows=apps.filter(p=>{const hay=[p.name,p.slug,p.description,...(p.categories||[])].join(" ").toLowerCase();const featured=/gmail|slack|google|github|notion|microsoft/i.test((p.name||"")+" "+(p.slug||""));return (!q||hay.includes(q))&&(category==="All"||(category==="Featured"?featured:categoryFor(p)===category));});count.textContent=rows.length.toLocaleString()+" apps";title.textContent=category==="All"?"All apps":category==="Featured"?"Featured apps":category+" apps";grid.innerHTML=rows.map(p=>{const n=safe(p.name||p.slug||"App"),desc=safe(p.description||"Connect this service through the integration directory."),cats=safe((p.categories||[]).slice(0,2).join(" · ")||"App"),logo=p.logo&&/^https:\/\//.test(p.logo)?'<img src="'+safe(p.logo)+'" alt="" loading="lazy">':safe((p.name||p.slug||"?").slice(0,1).toUpperCase());return '<article class="app"><div class="app-top"><div class="logo">'+logo+'</div><div style="min-width:0"><div class="name">'+n+'</div><div class="category">'+cats+'</div></div></div><p class="description">'+desc+'</p><div class="app-bottom"><span class="tools">'+(p.tools_count??"—")+' actions</span><button class="connect" type="button" data-connect="'+safe(p.slug)+'" data-connected="0">Connect</button></div></article>';}).join("");if(!rows.length)grid.innerHTML='<div class="empty">No apps found. Try another search.</div>';checkVisibleStatuses(rows.slice(0,30));}
+
+const STATUS_API="https://nexora-composio-connect.mayankhindubro.workers.dev/api/status";
+const statusCache=new Map();
+async function checkVisibleStatuses(rows){
+ if(!supabaseClient)return;
+ let session;
+ try{const x=await supabaseClient.auth.getSession();session=x.data?.session;if(!session?.access_token)return;}catch{return;}
+ await Promise.all(rows.map(async p=>{
+  const slug=String(p.slug||"").toLowerCase();if(!slug)return;
+  if(statusCache.has(slug)){applyStatus(slug,statusCache.get(slug));return;}
+  try{
+   const r=await fetch(STATUS_API+"?toolkit="+encodeURIComponent(slug),{headers:{Authorization:"Bearer "+session.access_token}});
+   const d=await r.json();if(!r.ok||!d.connection)throw new Error("status unavailable");
+   const active=(d.connection.accounts||[]).filter(x=>["ACTIVE","active"].includes(x.status));
+   const state={connected:!!d.connection.connected,accountId:active[0]?.id||null};
+   statusCache.set(slug,state);applyStatus(slug,state);
+  }catch{}
+ }));
+}
+function applyStatus(slug,state){
+ const button=Array.from(grid.querySelectorAll("button[data-connect]")).find(x=>x.dataset.connect===slug);
+ if(!button)return;
+ button.dataset.connected=state.connected?"1":"0";
+ button.dataset.accountId=state.accountId||"";
+ button.textContent=state.connected?"Disconnect":"Connect";
+ button.disabled=false;
+}
+
 search.addEventListener("input",render);
 grid.addEventListener("click",async e=>{
  const button=e.target.closest("button[data-connect]");if(!button)return;
  const toolkit=button.dataset.connect;
+ if(button.dataset.connected==="1"){alert("This app is connected. Secure disconnect is not enabled yet; your connection has not been changed.");return;}
  button.disabled=true;button.textContent="Connecting…";
  try{
   if(!supabaseClient)throw new Error("Secure sign-in is unavailable. Open the Chat page and sign in first.");
