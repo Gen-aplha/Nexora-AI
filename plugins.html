@@ -32,7 +32,7 @@ main{max-width:1080px;margin:0 auto;padding:42px 24px 70px}.eyebrow{font-size:11
 </nav>
 <div class="section-head"><h2 id="sectionTitle">Explore apps</h2><span class="count" id="appCount"></span></div>
 <section class="grid" id="appGrid" aria-live="polite"></section><div class="empty" id="emptyState">No apps match your search. Try another name or category.</div>
-<footer class="foot">Gmail secure account linking is available. Other integrations will be enabled as they are implemented.</footer>
+<footer class="foot">Gmail includes account linking, inbox search, message reading and draft creation. Other integrations will be enabled as they are implemented.</footer>
 </main><div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -87,7 +87,7 @@ let active="All",toastTimer;
 function render(){
  const term=search.value.trim().toLowerCase();
  const visible=apps.filter(a=>(active==="All"||(active==="Featured"?a.featured:a.cat===active))&&(a.name.toLowerCase().includes(term)||a.desc.toLowerCase().includes(term)||a.cat.toLowerCase().includes(term)));
- grid.innerHTML=visible.map(a=>'<article class="app-card"><div class="app-top"><div class="app-icon" style="--app-color:'+a.color+'"><img loading="lazy" src="https://cdn.simpleicons.org/'+a.slug+'" alt="" onerror="this.remove();this.parentElement.innerHTML=\'<span class=&quot;fallback&quot;>'+a.name.charAt(0)+'</span>\'"></div><div><div class="app-name">'+a.name+'</div><div class="app-category">'+a.cat+'</div></div></div><p class="app-desc">'+a.desc+'</p><div class="app-bottom"><span class="status" id="status-'+a.slug+'">'+(a.slug==="gmail"?"Checking connection…":"Connection not enabled yet")+'</span><button class="connect" type="button" data-app="'+a.name+'" data-slug="'+a.slug+'">'+(a.slug==="gmail"?"Connect":"Details")+'</button></div></article>').join("");
+ grid.innerHTML=visible.map(a=>'<article class="app-card"><div class="app-top"><div class="app-icon" style="--app-color:'+a.color+'"><img loading="lazy" src="https://cdn.simpleicons.org/'+a.slug+'" alt="" onerror="this.remove();this.parentElement.innerHTML=\'<span class=&quot;fallback&quot;>'+a.name.charAt(0)+'</span>\'"></div><div><div class="app-name">'+a.name+'</div><div class="app-category">'+a.cat+'</div></div></div><p class="app-desc">'+a.desc+'</p><div class="app-bottom"><span class="status" id="status-'+a.slug+'">'+(a.slug==="gmail"?"Checking connection…":"Connection not enabled yet")+'</span>'+(a.slug==="gmail"?'<a class="connect" href="gmail.html">Open</a>':'')+'<button class="connect" type="button" data-app="'+a.name+'" data-slug="'+a.slug+'">'+(a.slug==="gmail"?"Connect":"Details")+'</button></div></article>').join("");
  count.textContent=visible.length+" apps";
  empty.style.display=visible.length?"none":"block";
  grid.style.display=visible.length?"grid":"none";
