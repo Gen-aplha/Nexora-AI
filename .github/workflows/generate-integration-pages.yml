@@ -12,7 +12,7 @@ on:
     - cron: "23 4 * * 1"
 
 concurrency:
-  group: individual-integration-page-generation
+  group: individual-integration-page-generation-v2
   cancel-in-progress: true
 
 permissions:
