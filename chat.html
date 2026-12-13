@@ -3951,8 +3951,8 @@ async function sendMessage(text, options = {}) {
       if (pluginData.status === "confirmation_required" && pluginData.action_id) {
         const confirmButton = document.createElement("button");
         confirmButton.type = "button";
-        confirmButton.className = "primary-button";
         confirmButton.textContent = "Confirm and run";
+        confirmButton.style.cssText = "margin-top:12px;padding:10px 16px;border:0;border-radius:10px;background:var(--accent,#7c3aed);color:#fff;font-weight:600;cursor:pointer;";
         confirmButton.addEventListener("click", async () => {
           if (confirmButton.disabled) return;
           confirmButton.disabled = true;
