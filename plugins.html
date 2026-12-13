@@ -202,6 +202,7 @@ grid.addEventListener("click",async e=>{
 });
 document.getElementById("categories").addEventListener("click",e=>{const b=e.target.closest("button[data-category]");if(!b)return;category=b.dataset.category;document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===b));render();});
 async function load(){try{const r=await fetch(API);const d=await r.json();if(!r.ok||!Array.isArray(d.items))throw new Error(d.error||"Catalogue unavailable");apps=d.items;render();}catch(e){grid.innerHTML='<div class="empty">Could not load the app catalogue. Refresh the page to try again.</div>';count.textContent="Unavailable";}}
+loadAutomationSetting();
 load();
 </script>
 </body>
