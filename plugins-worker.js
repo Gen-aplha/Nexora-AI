@@ -156,21 +156,39 @@ async function handlePluginAction(request, body, env, cors) {
     const action = String(body.action || "");
 
     if (action === "plugin_catalog") {
-      const search = String(body.query || "").trim().slice(0,80);
-      const path = "/toolkits?limit=30&sort_by=usage" + (search ? "&search=" + encodeURIComponent(search) : "");
-      const catalog = await composioRequest(env,path,"GET");
+      // Load the complete Composio app/toolkit catalogue, not just the first 30.
+      // Composio supports up to 1,000 toolkits per page and returns next_cursor.
+      const allToolkits = [];
+      const seenCursors = new Set();
+      let cursor = "";
+      let pageCount = 0;
+      do {
+        const params = new URLSearchParams({limit:"1000",sort_by:"usage"});
+        if (cursor) params.set("cursor",cursor);
+        const catalog = await composioRequest(env,"/toolkits?" + params.toString(),"GET");
+        if (Array.isArray(catalog.items)) allToolkits.push(...catalog.items);
+        const nextCursor = String(catalog.next_cursor || "");
+        pageCount += 1;
+        if (!nextCursor || seenCursors.has(nextCursor) || pageCount >= 10) break;
+        seenCursors.add(nextCursor);
+        cursor = nextCursor;
+      } while (true);
+
       const accounts = await listUserAccounts(env,user.id);
-      const items = (Array.isArray(catalog.items) ? catalog.items : []).map(item => {
+      const unique = new Map();
+      for (const item of allToolkits) {
         const slug = String(item.slug || "");
-        return {
+        if (!slug || unique.has(slug)) continue;
+        unique.set(slug,{
           slug:slug,
           name:String(item.name || slug),
           description:String(item.meta?.description || item.description || ""),
           logo:String(item.meta?.logo || item.logo || ""),
           connected:accounts.some(account => account.toolkit === slug && account.status === "ACTIVE")
-        };
-      });
-      return pluginJson({ok:true,items},200,cors);
+        });
+      }
+      const items = Array.from(unique.values());
+      return pluginJson({ok:true,items,total:items.length,pages_fetched:pageCount},200,cors);
     }
 
     if (action === "plugin_status") {
