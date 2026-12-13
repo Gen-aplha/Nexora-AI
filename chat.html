@@ -3561,6 +3561,12 @@ async function postBackend(payload) {
 async function streamBackend(payload, onChunk) {
   let response;
   try {
+    if (supabaseClient) {
+      try {
+        const {data} = await supabaseClient.auth.getSession();
+        if (data?.session) supabaseSession = data.session;
+      } catch (_) {}
+    }
     response = await fetch(STREAM_API_URL, {
       method: "POST",
       headers: { "Content-Type": "application/json", ...(supabaseSession?.access_token ? {"Authorization":"Bearer "+supabaseSession.access_token} : {}) },
