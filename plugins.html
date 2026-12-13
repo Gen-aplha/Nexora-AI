@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#090b1a">
+<title>Plugins — NEXORA AI</title>
+<meta name="description" content="Connect your apps and let NEXORA AI help with approved tasks.">
+<style>
+:root{color-scheme:dark;--bg:#090b1a;--panel:#12152a;--panel2:#191d35;--text:#f5f5ff;--muted:#a6a8bf;--line:#2a2e4a;--accent:#8a5cff;--accent2:#c14dff;--good:#48d6a1;--warn:#f5c66b;--bad:#ff828c}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 80% -10%,rgba(111,70,255,.22),transparent 38%),var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
+button,input,textarea{font:inherit}
+button,a{cursor:pointer}
+a{color:inherit;text-decoration:none}
+.page{max-width:1080px;margin:auto;padding:24px 20px 60px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:34px}
+.brand{display:flex;align-items:center;gap:11px;font-size:20px;font-weight:850;letter-spacing:.7px}
+.logo{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(135deg,#7548ff,#c14dff);font-size:20px;box-shadow:0 8px 26px #8b4dff44}
+.top-actions{display:flex;gap:9px;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:10px 14px;border-radius:11px;font-weight:650}
+.btn.primary{background:linear-gradient(110deg,#7148ff,#a33cff);border-color:transparent}
+.btn:disabled{opacity:.5;cursor:wait}
+.hero{margin:10px 0 26px}
+.eyebrow{color:#b89cff;font-size:11px;font-weight:800;letter-spacing:2px;text-transform:uppercase}
+h1{font-size:clamp(30px,5vw,44px);line-height:1.08;margin:8px 0 10px}
+.sub{color:var(--muted);line-height:1.6;max-width:680px;margin:0}
+.panel{background:rgba(18,21,42,.92);border:1px solid var(--line);border-radius:18px;padding:20px;margin:18px 0}
+.panel h2{font-size:18px;margin:0 0 6px}
+.panel-desc{color:var(--muted);font-size:13px;margin:0 0 16px;line-height:1.5}
+.app-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:11px}
+.app-card{display:flex;align-items:center;gap:12px;padding:14px;background:var(--panel2);border:1px solid var(--line);border-radius:14px;min-width:0}
+.app-icon{width:40px;height:40px;flex:0 0 40px;border-radius:12px;background:#292444;display:grid;place-items:center;font-size:20px}
+.app-info{min-width:0;flex:1}
+.app-info strong{display:block;font-size:14px}
+.app-info small{display:block;color:var(--muted);font-size:11px;margin-top:3px}
+.app-card .btn{padding:8px 10px;font-size:12px}
+.status{font-size:13px;color:var(--muted);min-height:20px;margin:8px 0}
+.status.good{color:var(--good)}.status.warn{color:var(--warn)}.status.bad{color:var(--bad)}
+.task-box{display:flex;flex-direction:column;gap:11px}
+textarea{width:100%;min-height:100px;resize:vertical;background:#0d1022;border:1px solid var(--line);border-radius:12px;color:var(--text);padding:13px;outline:none}
+textarea:focus,input:focus{border-color:#8a5cff;box-shadow:0 0 0 3px #8a5cff22}
+.task-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.hint{color:var(--muted);font-size:11px;line-height:1.5}
+.result{display:none;margin-top:14px;padding:14px;border:1px solid var(--line);border-radius:13px;background:#0d1022;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;line-height:1.6}
+.result.show{display:block}
+.confirm-row{display:none;gap:10px;flex-wrap:wrap;margin-top:12px}
+.confirm-row.show{display:flex}
+#confirmAction{background:#a34cff;border-color:transparent}
+.empty{padding:22px;border:1px dashed var(--line);border-radius:13px;color:var(--muted);text-align:center;font-size:13px}
+.footer{text-align:center;color:#7e829e;font-size:11px;margin-top:28px}
+@media(max-width:560px){.page{padding:17px 13px 40px}.top{align-items:flex-start}.brand{font-size:17px}.panel{padding:15px}.app-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main class="page">
+  <header class="top">
+    <a class="brand" href="chat.html"><span class="logo">N</span><span>NEXORA AI <span style="color:#bd83ff">PLUGINS</span></span></a>
+    <div class="top-actions">
+      <a class="btn" href="chat.html">Back to Chat</a>
+      <button class="btn" id="refreshBtn" type="button">Refresh</button>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="eyebrow">Connected apps</div>
+    <h1>Make NEXORA work with your apps.</h1>
+    <p class="sub">Connect an app securely, then describe what you want NEXORA to do. Reading tasks can run directly. Changes such as sending, creating or deleting require your confirmation first.</p>
+  </section>
+
+  <section class="panel" id="accountPanel">
+    <h2>Your NEXORA account</h2>
+    <p class="panel-desc" id="accountText">Checking your sign-in…</p>
+    <div class="status" id="accountStatus"></div>
+    <a class="btn primary" id="signInLink" href="chat.html" hidden>Sign in to NEXORA</a>
+  </section>
+
+  <section class="panel">
+    <h2>Connect apps</h2>
+    <p class="panel-desc">Your app sign-in is handled by Composio's secure connection page. NEXORA does not receive your provider password.</p>
+    <div class="app-grid" id="appGrid">
+      <div class="empty">Loading your connections…</div>
+    </div>
+    <div class="status" id="appsStatus" aria-live="polite"></div>
+  </section>
+
+  <section class="panel">
+    <h2>Ask NEXORA to use an app</h2>
+    <p class="panel-desc">Name the app and describe one clear task. Example: “Show my five latest Gmail emails.”</p>
+    <div class="task-box">
+      <textarea id="taskInput" maxlength="2000" placeholder="What would you like NEXORA to do?"></textarea>
+      <div class="task-row">
+        <span class="hint">NEXORA checks the available tool and its required inputs before running it.</span>
+        <button class="btn primary" id="runTaskBtn" type="button">Run task</button>
+      </div>
+    </div>
+    <div class="result" id="taskResult" aria-live="polite"></div>
+    <div class="confirm-row" id="confirmRow">
+      <button class="btn primary" id="confirmAction" type="button">Confirm and run</button>
+      <button class="btn" id="cancelAction" type="button">Cancel</button>
+    </div>
+  </section>
+
+  <p class="footer">NEXORA AI Plugins · Powered by Composio · Your connected apps remain under your control.</p>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const PLUGIN_API = "https://nexora-ai-stream.mayankhindubro.workers.dev";
+const SUPABASE_URL = "https://jtwzxboewbzyuhlrfwnf.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_EXZz3Lkvb9bB1I9huTQTeQ_rd6IMX2C";
+const supabaseClient = window.supabase && window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+const apps = [
+  {name:"Gmail",slug:"gmail",icon:"✉️",desc:"Email and inbox"},
+  {name:"Google Calendar",slug:"googlecalendar",icon:"📅",desc:"Events and schedules"},
+  {name:"Google Drive",slug:"googledrive",icon:"📁",desc:"Files and folders"},
+  {name:"Google Sheets",slug:"googlesheets",icon:"📊",desc:"Spreadsheets"},
+  {name:"Slack",slug:"slack",icon:"💬",desc:"Messages and channels"},
+  {name:"GitHub",slug:"github",icon:"🐙",desc:"Repositories and issues"},
+  {name:"Notion",slug:"notion",icon:"📝",desc:"Pages and databases"},
+  {name:"Discord",slug:"discord",icon:"🎮",desc:"Servers and messages"},
+  {name:"Trello",slug:"trello",icon:"📋",desc:"Boards and cards"},
+  {name:"Outlook",slug:"outlook",icon:"📨",desc:"Email and calendar"},
+  {name:"Todoist",slug:"todoist",icon:"☑️",desc:"Tasks and projects"}
+];
+let accessToken = "";
+let connectedAccounts = [];
+let pendingActionId = "";
+
+const $ = id => document.getElementById(id);
+function showResult(message,kind) {
+  const box=$("taskResult");
+  box.textContent=message;
+  box.className="result show";
+  if(kind==="error")box.style.borderColor="#ff828c";
+  else if(kind==="success")box.style.borderColor="#48d6a1";
+  else box.style.borderColor="var(--line)";
+}
+function pretty(value) {
+  try { return JSON.stringify(value,null,2); } catch (_) { return String(value); }
+}
+async function api(payload) {
+  if(!accessToken)throw new Error("Sign in to NEXORA first.");
+  const response=await fetch(PLUGIN_API,{
+    method:"POST",
+    headers:{"Content-Type":"application/json","Authorization":"Bearer "+accessToken},
+    body:JSON.stringify(payload)
+  });
+  const data=await response.json().catch(()=>({error:"The server returned an unreadable response."}));
+  if(!response.ok||data.error)throw new Error(data.error||("Request failed ("+response.status+")"));
+  return data;
+}
+function renderApps() {
+  const grid=$("appGrid");
+  if(!connectedAccounts.length) {
+    // Still show the available apps below.
+  }
+  grid.innerHTML="";
+  for(const app of apps) {
+    const accounts=connectedAccounts.filter(item=>item.toolkit===app.slug&&item.status==="ACTIVE");
+    const card=document.createElement("div");
+    card.className="app-card";
+    const icon=document.createElement("div");icon.className="app-icon";icon.textContent=app.icon;
+    const info=document.createElement("div");info.className="app-info";
+    const name=document.createElement("strong");name.textContent=app.name;
+    const detail=document.createElement("small");detail.textContent=accounts.length?(accounts.length+" account"+(accounts.length===1?"":"s")+" connected"):app.desc;
+    info.append(name,detail);
+    const button=document.createElement("button");button.className="btn";button.type="button";
+    if(accounts.length) {
+      button.textContent="Disconnect";
+      button.addEventListener("click",()=>disconnectAccount(accounts[0]));
+    } else {
+      button.textContent="Connect";
+      button.classList.add("primary");
+      button.addEventListener("click",()=>connectApp(app.slug,button));
+    }
+    card.append(icon,info,button);
+    grid.append(card);
+  }
+}
+async function refreshAccounts() {
+  $("refreshBtn").disabled=true;
+  $("appsStatus").textContent="Refreshing connected apps…";
+  try {
+    const data=await api({action:"plugin_status"});
+    connectedAccounts=Array.isArray(data.accounts)?data.accounts:[];
+    renderApps();
+    $("appsStatus").textContent=connectedAccounts.length?"Your connected apps are up to date.":"No apps connected yet. Choose an app above to begin.";
+    $("appsStatus").className="status";
+  } catch(error) {
+    $("appsStatus").textContent=error.message;
+    $("appsStatus").className="status bad";
+  } finally {$("refreshBtn").disabled=false;}
+}
+async function connectApp(toolkit,button) {
+  button.disabled=true;button.textContent="Opening…";
+  try {
+    const data=await api({action:"plugin_connect",toolkit});
+    if(!data.redirect_url)throw new Error("No connection link was returned.");
+    location.href=data.redirect_url;
+  } catch(error) {
+    $("appsStatus").textContent=error.message;
+    $("appsStatus").className="status bad";
+    button.disabled=false;button.textContent="Connect";
+  }
+}
+async function disconnectAccount(account) {
+  if(!confirm("Disconnect "+(account.alias||account.toolkit)+" from NEXORA AI?"))return;
+  $("appsStatus").textContent="Disconnecting…";
+  try {
+    await api({action:"plugin_disconnect",connected_account_id:account.id});
+    await refreshAccounts();
+  } catch(error) {
+    $("appsStatus").textContent=error.message;
+    $("appsStatus").className="status bad";
+  }
+}
+async function runTask() {
+  const task=$("taskInput").value.trim();
+  if(!task){showResult("Enter a task first.","error");return;}
+  $("runTaskBtn").disabled=true;$("runTaskBtn").textContent="Working…";
+  $("confirmRow").classList.remove("show");pendingActionId="";
+  showResult("NEXORA is finding the right app action and checking its required details…");
+  try {
+    const data=await api({action:"plugin_run",task});
+    if(data.status==="completed") {
+      showResult((data.summary||"Task completed.")+"\n\n"+pretty(data.result),"success");
+    } else if(data.status==="confirmation_required") {
+      pendingActionId=data.action_id||"";
+      showResult("Review before running:\n"+(data.summary||"This will change something in your connected app.")+"\n\nTool: "+data.tool_slug+"\n\nThis action will not run until you confirm it.");
+      $("confirmRow").classList.add("show");
+    } else if(data.status==="connect_required") {
+      showResult(data.message||"Connect the required app first.");
+      const app=apps.find(item=>item.slug===data.toolkit);
+      if(app) {
+        const btn=document.createElement("button");btn.className="btn primary";btn.textContent="Connect "+app.name;btn.style.marginTop="10px";
+        btn.addEventListener("click",()=>connectApp(app.slug,btn));$("taskResult").appendChild(document.createElement("br"));$("taskResult").appendChild(btn);
+      }
+    } else if(data.status==="clarification_required"||data.status==="not_found"||data.status==="schema_unavailable") {
+      showResult(data.message||"Please clarify the task.");
+    } else {
+      showResult(pretty(data));
+    }
+  } catch(error) {
+    showResult(error.message,"error");
+  } finally {$("runTaskBtn").disabled=false;$("runTaskBtn").textContent="Run task";}
+}
+async function confirmTask() {
+  if(!pendingActionId)return;
+  $("confirmAction").disabled=true;$("confirmAction").textContent="Running…";
+  try {
+    const data=await api({action:"plugin_confirm",action_id:pendingActionId});
+    pendingActionId="";$("confirmRow").classList.remove("show");
+    showResult("Completed.\n\n"+pretty(data.result),"success");
+  } catch(error) {
+    showResult(error.message,"error");
+  } finally {$("confirmAction").disabled=false;$("confirmAction").textContent="Confirm and run";}
+}
+function cancelTask() {
+  pendingActionId="";$("confirmRow").classList.remove("show");
+  showResult("Cancelled. No change was made to your connected app.");
+}
+async function initialize() {
+  if(!supabaseClient) {
+    $("accountText").textContent="The sign-in service could not load. Refresh the page and try again.";
+    $("accountStatus").className="status bad";return;
+  }
+  try {
+    const {data,error}=await supabaseClient.auth.getSession();
+    if(error)throw error;
+    accessToken=data.session?.access_token||"";
+    if(!accessToken) {
+      $("accountText").textContent="You need to sign in to your NEXORA account before connecting apps.";
+      $("accountStatus").textContent="Your app connections are private to your signed-in NEXORA account.";
+      $("accountStatus").className="status warn";
+      $("signInLink").hidden=false;
+      $("appGrid").innerHTML='<div class="empty">Sign in first to view or connect apps.</div>';
+      return;
+    }
+    $("accountText").textContent="Signed in as "+(data.session.user.email||"your NEXORA account")+".";
+    $("accountStatus").textContent="Your connections are linked to this account.";
+    $("accountStatus").className="status good";
+    await refreshAccounts();
+    if(new URLSearchParams(location.search).get("connected")==="1") {
+      history.replaceState(null,"",location.pathname);
+      $("appsStatus").textContent="Connection flow returned to NEXORA. Refreshing your app list…";
+      await refreshAccounts();
+    }
+  } catch(error) {
+    $("accountText").textContent=error.message||"Could not check your NEXORA account.";
+    $("accountStatus").className="status bad";
+  }
+}
+$("refreshBtn").addEventListener("click",refreshAccounts);
+$("runTaskBtn").addEventListener("click",runTask);
+$("confirmAction").addEventListener("click",confirmTask);
+$("cancelAction").addEventListener("click",cancelTask);
+$("taskInput").addEventListener("keydown",event=>{if((event.ctrlKey||event.metaKey)&&event.key==="Enter")runTask();});
+if(supabaseClient) {
+  supabaseClient.auth.onAuthStateChange((_event,session)=>{
+    accessToken=session?.access_token||"";
+    if(accessToken)refreshAccounts();
+  });
+}
+initialize();
+</script>
+</body>
+</html>
