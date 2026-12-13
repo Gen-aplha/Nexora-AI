@@ -227,7 +227,7 @@ async function runTask() {
       showResult((data.summary||"Task completed.")+"\n\n"+pretty(data.result),"success");
     } else if(data.status==="confirmation_required") {
       pendingActionId=data.action_id||"";
-      showResult("Review before running:\n"+(data.summary||"This will change something in your connected app.")+"\n\nTool: "+data.tool_slug+"\n\nThis action will not run until you confirm it.");
+      showResult("Review before running:\n"+(data.summary||"This will change something in your connected app.")+"\n\nTool: "+data.tool_slug+"\n\nExact details to be sent:\n"+pretty(data.arguments_preview||{})+"\n\nThis action will not run until you confirm it.");
       $("confirmRow").classList.add("show");
     } else if(data.status==="connect_required") {
       showResult(data.message||"Connect the required app first.");
