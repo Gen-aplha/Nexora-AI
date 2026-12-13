@@ -29,6 +29,9 @@ h1{font-size:clamp(30px,5vw,44px);line-height:1.08;margin:8px 0 10px}
 .panel h2{font-size:18px;margin:0 0 6px}
 .panel-desc{color:var(--muted);font-size:13px;margin:0 0 16px;line-height:1.5}
 .app-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:11px}
+.search-row{display:flex;gap:9px;margin:0 0 14px}
+.search-row input{min-width:0;flex:1;background:#0d1022;border:1px solid var(--line);border-radius:11px;color:var(--text);padding:11px 12px;outline:none}
+.search-row input:focus{border-color:#8a5cff;box-shadow:0 0 0 3px #8a5cff22}
 .app-card{display:flex;align-items:center;gap:12px;padding:14px;background:var(--panel2);border:1px solid var(--line);border-radius:14px;min-width:0}
 .app-icon{width:40px;height:40px;flex:0 0 40px;border-radius:12px;background:#292444;display:grid;place-items:center;font-size:20px}
 .app-info{min-width:0;flex:1}
@@ -78,6 +81,9 @@ textarea:focus,input:focus{border-color:#8a5cff;box-shadow:0 0 0 3px #8a5cff22}
   <section class="panel">
     <h2>Connect apps</h2>
     <p class="panel-desc">Your app sign-in is handled by Composio's secure connection page. NEXORA does not receive your provider password.</p>
+    <div class="search-row"><input id="appSearchInput" type="search" maxlength="80" placeholder="Search 1,500+ apps (e.g. Figma, Spotify, Gmail)"><button class="btn primary" id="searchAppsBtn" type="button">Search apps</button></div>
+    <div class="app-grid" id="catalogGrid"></div>
+    <p class="panel-desc" style="margin-top:16px">Popular apps</p>
     <div class="app-grid" id="appGrid">
       <div class="empty">Loading your connections…</div>
     </div>
@@ -149,6 +155,46 @@ async function api(payload) {
   const data=await response.json().catch(()=>({error:"The server returned an unreadable response."}));
   if(!response.ok||data.error)throw new Error(data.error||("Request failed ("+response.status+")"));
   return data;
+}
+function renderCatalog(items) {
+  const grid=$("catalogGrid");
+  grid.innerHTML="";
+  const popular=new Set(apps.map(item=>item.slug));
+  const visible=(items||[]).filter(item=>item.slug&&!popular.has(item.slug));
+  if(!visible.length) {
+    const empty=document.createElement("div");empty.className="empty";empty.textContent="No matching apps found. Try another name.";grid.append(empty);return;
+  }
+  for(const item of visible) {
+    const accounts=connectedAccounts.filter(account=>account.toolkit===item.slug&&account.status==="ACTIVE");
+    const card=document.createElement("div");card.className="app-card";
+    const icon=document.createElement("div");icon.className="app-icon";icon.textContent="🔌";
+    const info=document.createElement("div");info.className="app-info";
+    const name=document.createElement("strong");name.textContent=item.name||item.slug;
+    const detail=document.createElement("small");detail.textContent=accounts.length?"Connected":(item.description||"Available app integration");
+    info.append(name,detail);
+    const button=document.createElement("button");button.className="btn";button.type="button";
+    if(accounts.length) {
+      button.textContent="Disconnect";
+      button.addEventListener("click",()=>disconnectAccount(accounts[0]));
+    } else {
+      button.textContent="Connect";button.classList.add("primary");
+      button.addEventListener("click",()=>connectApp(item.slug,button));
+    }
+    card.append(icon,info,button);grid.append(card);
+  }
+}
+async function searchCatalog() {
+  $("searchAppsBtn").disabled=true;$("searchAppsBtn").textContent="Searching…";
+  try {
+    const data=await api({action:"plugin_catalog",query:$("appSearchInput").value.trim()});
+    renderCatalog(data.items||[]);
+    $("appsStatus").textContent=(data.items||[]).length+" apps found in the Composio catalog.";
+    $("appsStatus").className="status";
+  } catch(error) {
+    $("catalogGrid").innerHTML="";
+    $("appsStatus").textContent=error.message;
+    $("appsStatus").className="status bad";
+  } finally {$("searchAppsBtn").disabled=false;$("searchAppsBtn").textContent="Search apps";}
 }
 function renderApps() {
   const grid=$("appGrid");
@@ -281,6 +327,7 @@ async function initialize() {
     $("accountStatus").textContent="Your connections are linked to this account.";
     $("accountStatus").className="status good";
     await refreshAccounts();
+    await searchCatalog();
     if(new URLSearchParams(location.search).get("connected")==="1") {
       history.replaceState(null,"",location.pathname);
       $("appsStatus").textContent="Connection flow returned to NEXORA. Refreshing your app list…";
@@ -292,6 +339,8 @@ async function initialize() {
   }
 }
 $("refreshBtn").addEventListener("click",refreshAccounts);
+$("searchAppsBtn").addEventListener("click",searchCatalog);
+$("appSearchInput").addEventListener("keydown",event=>{if(event.key==="Enter")searchCatalog();});
 $("runTaskBtn").addEventListener("click",runTask);
 $("confirmAction").addEventListener("click",confirmTask);
 $("cancelAction").addEventListener("click",cancelTask);
