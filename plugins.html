@@ -21,6 +21,49 @@
 .overlay{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:20;display:none;align-items:center;justify-content:center;padding:18px}.overlay.show{display:flex}.dialog{width:min(520px,100%);max-height:88vh;overflow:auto;background:#fff;border-radius:20px;box-shadow:var(--shadow);padding:24px}.dialog-top{display:flex;justify-content:space-between;align-items:center}.close{border:0;background:var(--soft);border-radius:50%;width:34px;height:34px;font-size:19px}.detail-head{display:flex;gap:15px;align-items:center;margin:18px 0}.detail-head .app-logo{width:58px;height:58px;flex-basis:58px}.detail-head h2{font-size:21px;margin:0 0 5px}.detail-head p{font-size:12px;color:var(--muted);margin:0}.detail-description{font-size:14px;color:#555;line-height:1.6}.dialog-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:22px}
 .task-area{margin-top:46px;border-top:1px solid var(--line);padding-top:24px}.task-area h2{font-size:18px;margin:0 0 7px}.task-area>p{font-size:13px;color:var(--muted);margin:0 0 14px}.task-box{display:flex;flex-direction:column;gap:10px}textarea{width:100%;min-height:90px;resize:vertical;border:1px solid var(--line);border-radius:13px;padding:13px;outline:none;color:var(--text);background:#fff}textarea:focus{border-color:#999;box-shadow:0 0 0 3px #0000000a}.task-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.hint{font-size:11px;color:var(--muted)}.result{display:none;white-space:pre-wrap;overflow-wrap:anywhere;border:1px solid var(--line);background:var(--soft);border-radius:13px;padding:14px;margin-top:13px;font-size:13px;line-height:1.55}.result.show{display:block}.confirm-row{display:none;gap:9px;margin-top:11px}.confirm-row.show{display:flex}.footer{text-align:center;color:#888;font-size:11px;margin-top:38px}
 @media(max-width:800px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){.shell{padding:0 16px 45px}.topbar{height:58px}.brand{font-size:15px}.page-head{padding:30px 0 20px}.page-head h1{font-size:28px}.cards{grid-template-columns:1fr}.app-card{min-height:98px}.account-strip{align-items:flex-start;flex-direction:column}.top-actions .btn{padding:8px 11px}}
+
+/* NEXORA Apps directory — ChatGPT-inspired information architecture, with original NEXORA branding. */
+:root{--bg:#fff;--surface:#fff;--soft:#f7f7f8;--soft2:#eeeef0;--text:#0d0d0d;--muted:#6b6b6b;--line:#e5e5e5;--accent:#10a37f;--accent-dark:#087e62}
+body{background:#fff;color:#0d0d0d}
+.shell{max-width:1120px;padding:0 32px 72px}
+.topbar{height:60px;border-bottom:1px solid #ececec}
+.brand{font-size:16px;letter-spacing:-.35px}.brand-mark{width:30px;height:30px;border-radius:9px;background:#111}
+.page-head{padding:34px 0 22px}.page-head h1{font-size:30px;letter-spacing:-1.05px;font-weight:650}
+.page-head p{font-size:14px;max-width:650px}
+.tabs{gap:25px;border-bottom:1px solid #e5e5e5}
+.tab{padding:13px 1px 12px;font-size:14px}
+.tab.active{border-bottom:2px solid #111}
+.account-strip{background:#fafafa;border-color:#e8e8e8;border-radius:12px;margin:18px 0;padding:11px 14px}
+.search-wrap{padding:20px 0 10px}
+.search{height:48px;border-radius:12px;background:#f7f7f8;border-color:#e7e7e7;padding-left:44px}
+.search:focus{background:#fff;border-color:#b9b9b9}
+.section{margin:22px 0 28px}.section h2{font-size:17px;font-weight:650}
+.cards{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.app-card{min-height:112px;padding:15px;border-radius:13px;gap:12px;border-color:#e7e7e7;box-shadow:none}
+.app-card:hover{border-color:#c8c8c8;box-shadow:0 2px 8px #00000008}
+.app-logo{width:40px;height:40px;flex-basis:40px;border-radius:11px;background:#fafafa}
+.app-copy strong{font-size:14px;font-weight:650}
+.app-copy p{font-size:12px;line-height:1.45}
+.tiny-btn{font-size:12px;padding:6px 12px;border-color:#d9d9d9}
+.tiny-btn:hover{background:#f4f4f4}
+.badge-text{font-size:11px}
+.category-bar{display:flex;gap:8px;flex-wrap:wrap;padding:6px 0 8px}
+.category-chip{border:1px solid #e4e4e4;background:#fff;color:#555;border-radius:999px;padding:7px 13px;font-size:12px;font-weight:550;min-height:34px}
+.category-chip:hover{background:#f7f7f7}
+.category-chip.active{background:#171717;color:#fff;border-color:#171717}
+.dialog{border-radius:18px;padding:24px}
+.detail-description{color:#444}
+.detail-meta{display:grid;gap:10px;margin-top:18px;padding:14px;border:1px solid #ececec;border-radius:12px;background:#fafafa;font-size:12px;line-height:1.5;color:#555}
+.detail-meta strong{display:block;color:#222;font-size:12px;margin-bottom:3px}
+.btn{min-height:38px;border-radius:999px;padding:9px 15px}
+.btn.primary{background:#111;border-color:#111}
+.task-area{margin-top:42px;padding-top:24px}
+.task-area h2{font-size:17px}
+textarea{border-radius:12px;background:#fff}
+.result{border-radius:12px}
+.footer{padding-top:10px}
+@media(max-width:800px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.shell{padding:0 16px 45px}.page-head{padding:28px 0 18px}.page-head h1{font-size:27px}.cards{grid-template-columns:1fr}.app-card{min-height:96px}.tabs{gap:20px}.category-bar{flex-wrap:nowrap;overflow-x:auto;padding-bottom:10px}.category-chip{flex:0 0 auto}}
 </style>
 </head>
 <body>
@@ -40,6 +83,7 @@
 <div class="account-strip"><div><strong id="accountText">Checking your NEXORA account…</strong><p id="accountSubtext">Sign in to manage your connected apps.</p></div><a class="btn primary" id="signInLink" href="chat.html" hidden>Sign in</a></div>
 <div id="directoryView">
 <div class="search-wrap"><div class="search-box"><span class="search-icon">⌕</span><input class="search" id="appSearchInput" type="search" maxlength="80" placeholder="Search plugins" aria-label="Search plugins"></div><div class="status" id="appsStatus" aria-live="polite"></div></div>
+<div class="category-bar" id="categoryBar" aria-label="Filter apps by category"><button class="category-chip active" type="button" data-category="All">All</button><button class="category-chip" type="button" data-category="Productivity">Productivity</button><button class="category-chip" type="button" data-category="Communication">Communication</button><button class="category-chip" type="button" data-category="Developer tools">Developer tools</button><button class="category-chip" type="button" data-category="Storage">Storage</button><button class="category-chip" type="button" data-category="Other">Other</button></div>
 <section class="section" id="popularSection"><div class="section-head"><div><h2>Popular</h2><p class="section-note">Apps people commonly connect to NEXORA.</p></div></div><div class="cards" id="popularGrid"></div></section>
 <section class="section" id="browseSection"><div class="section-head"><div><h2 id="browseTitle">Browse all</h2><p class="section-note">Explore available app integrations.</p></div></div><div class="cards" id="catalogGrid"></div></section>
 </div>
@@ -47,7 +91,7 @@
 </main>
 <p class="footer">NEXORA AI · Connected apps</p>
 </div>
-<div class="overlay" id="detailOverlay" role="dialog" aria-modal="true" aria-labelledby="detailName"><div class="dialog"><div class="dialog-top"><span class="badge-text">PLUGIN DETAILS</span><button class="close" id="closeDetails" type="button" aria-label="Close">×</button></div><div class="detail-head"><div class="app-logo" id="detailLogo">🔌</div><div><h2 id="detailName">App</h2><p id="detailState">Available to connect</p></div></div><p class="detail-description" id="detailDescription"></p><div class="dialog-actions"><button class="btn" id="detailCloseBtn" type="button">Close</button><button class="btn primary" id="detailActionBtn" type="button">Connect</button></div></div></div>
+<div class="overlay" id="detailOverlay" role="dialog" aria-modal="true" aria-labelledby="detailName"><div class="dialog"><div class="dialog-top"><span class="badge-text">PLUGIN DETAILS</span><button class="close" id="closeDetails" type="button" aria-label="Close">×</button></div><div class="detail-head"><div class="app-logo" id="detailLogo">🔌</div><div><h2 id="detailName">App</h2><p id="detailState">Available to connect</p></div></div><p class="detail-description" id="detailDescription"></p><div class="detail-meta"><div><strong>How it works</strong>Connect the service, then ask NEXORA to use one of its supported actions. Available actions depend on the service and your account permissions.</div><div><strong>Your control</strong>NEXORA displays the action details before supported changes are executed. You can cancel without running the action.</div><div><strong>Privacy</strong>Your connection is associated with your signed-in NEXORA account. Disconnect an app whenever you no longer want it available.</div></div><div class="dialog-actions"><button class="btn" id="detailCloseBtn" type="button">Close</button><button class="btn primary" id="detailActionBtn" type="button">Connect</button></div></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const PLUGIN_API="https://nexora-ai-stream.mayankhindubro.workers.dev";
@@ -67,21 +111,24 @@ const popularApps=[
 {name:"Outlook",slug:"outlook",icon:"📨",desc:"Email and calendar"},
 {name:"Todoist",slug:"todoist",icon:"☑️",desc:"Tasks and projects"}
 ];
-let accessToken="",connectedAccounts=[],catalogItems=[],pendingActionId="",selectedPlugin=null,currentTab="public";
+let accessToken="",connectedAccounts=[],catalogItems=[],pendingActionId="",selectedPlugin=null,currentTab="public",selectedCategory="All";
 const $=id=>document.getElementById(id);
 function status(message,kind){$("appsStatus").textContent=message||"";$("appsStatus").className="status"+(kind?" "+kind:"")}
 function showResult(message,kind){const box=$("taskResult");box.textContent=message;box.className="result show";box.style.borderColor=kind==="error"?"#c43d3d":kind==="success"?"#10a37f":"var(--line)"}
 function pretty(value){try{return JSON.stringify(value,null,2)}catch(_){return String(value)}}
 async function api(payload){if(!accessToken)throw new Error("Sign in to NEXORA first.");const response=await fetch(PLUGIN_API,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+accessToken},body:JSON.stringify(payload)});const data=await response.json().catch(()=>({error:"The server returned an unreadable response."}));if(!response.ok||data.error)throw new Error(data.error||("Request failed ("+response.status+")"));return data}
 function isConnected(slug){return connectedAccounts.some(a=>a.toolkit===slug&&a.status==="ACTIVE")}
+function appCategory(item){const s=((item.slug||"")+" "+(item.name||"")+" "+(item.description||"")).toLowerCase();if(/gmail|outlook|slack|discord|whatsapp|telegram|teams|messag|mail|calendar/.test(s))return "Communication";if(/github|gitlab|bitbucket|developer|code|vercel|cloudflare|supabase|replit/.test(s))return "Developer tools";if(/drive|dropbox|onedrive|box|storage|file|notion|document/.test(s))return "Storage";if(/sheet|excel|trello|todo|asana|linear|project|task|airtable/.test(s))return "Productivity";return "Other"}
+function matchesCategory(item){return selectedCategory==="All"||appCategory(item)===selectedCategory}
+
 function appLogo(container,item){container.textContent=item.icon||"🔌";const url=String(item.logo||"");if(/^https:\/\//i.test(url)){const img=document.createElement("img");img.src=url;img.alt="";img.referrerPolicy="no-referrer";img.onerror=()=>{img.remove();container.textContent=item.icon||"🔌"};container.textContent="";container.append(img)}}
 function openDetails(item){selectedPlugin=item;$("detailName").textContent=item.name||item.slug;$("detailDescription").textContent=item.description||item.desc||"Connect this app to make its supported actions available in NEXORA AI.";$("detailState").textContent=isConnected(item.slug)?"Connected to your NEXORA account":"Available to connect";appLogo($("detailLogo"),item);$("detailActionBtn").textContent=isConnected(item.slug)?"Disconnect":"Connect";$("detailOverlay").classList.add("show")}
 function closeDetails(){$("detailOverlay").classList.remove("show");selectedPlugin=null}
 function makeCard(item){const card=document.createElement("article");card.className="app-card";const logo=document.createElement("div");logo.className="app-logo";appLogo(logo,item);const copy=document.createElement("div");copy.className="app-copy";const name=document.createElement("strong");name.textContent=item.name||item.slug;const desc=document.createElement("p");desc.textContent=item.description||item.desc||"Connect this app to NEXORA AI.";copy.append(name,desc);const foot=document.createElement("div");foot.className="app-card-foot";const state=document.createElement("span");state.className="badge-text";state.textContent=isConnected(item.slug)?"Installed":"App";const btn=document.createElement("button");btn.className="tiny-btn"+(isConnected(item.slug)?" installed":"");btn.type="button";btn.textContent="View";btn.addEventListener("click",()=>openDetails(item));foot.append(state,btn);copy.append(foot);card.append(logo,copy);return card}
 function renderGrid(target,items,emptyText){const grid=$(target);grid.innerHTML="";if(!items.length){const empty=document.createElement("div");empty.className="empty";empty.textContent=emptyText;grid.append(empty);return}items.forEach(item=>grid.append(makeCard(item)))}
-function renderDirectory(){const query=$("appSearchInput").value.trim().toLowerCase();const merged=[...popularApps,...catalogItems.filter(x=>!popularApps.some(p=>p.slug===x.slug))];const filtered=merged.filter(x=>(x.name+" "+x.slug+" "+(x.description||"")).toLowerCase().includes(query));if(currentTab==="installed"){const installed=connectedAccounts.filter(a=>a.status==="ACTIVE").map(a=>{const found=merged.find(x=>x.slug===a.toolkit);return found||{name:a.alias||a.toolkit,slug:a.toolkit,desc:"Connected app"}});$("popularSection").hidden=true;$("browseTitle").textContent="Installed";$("browseSection").querySelector(".section-note").textContent="Apps connected to your NEXORA account.";renderGrid("catalogGrid",installed.filter(x=>(x.name+" "+x.slug).toLowerCase().includes(query)),"You haven't connected any apps yet.");return}
+function renderDirectory(){const query=$("appSearchInput").value.trim().toLowerCase();const merged=[...popularApps,...catalogItems.filter(x=>!popularApps.some(p=>p.slug===x.slug))];const filtered=merged.filter(x=>(x.name+" "+x.slug+" "+(x.description||"")).toLowerCase().includes(query)&&matchesCategory(x));if(currentTab==="installed"){const installed=connectedAccounts.filter(a=>a.status==="ACTIVE").map(a=>{const found=merged.find(x=>x.slug===a.toolkit);return found||{name:a.alias||a.toolkit,slug:a.toolkit,desc:"Connected app"}});$("popularSection").hidden=true;$("browseTitle").textContent="Installed";$("browseSection").querySelector(".section-note").textContent="Apps connected to your NEXORA account.";renderGrid("catalogGrid",installed.filter(x=>(x.name+" "+x.slug).toLowerCase().includes(query)),"You haven't connected any apps yet.");return}
 if(currentTab==="workspace"||currentTab==="personal"){$("popularSection").hidden=true;$("browseTitle").textContent=currentTab==="workspace"?"Your workspace":"Personal";$("browseSection").querySelector(".section-note").textContent="";renderGrid("catalogGrid",[],"There are no "+(currentTab==="workspace"?"workspace":"personal")+" plugins available in this NEXORA account.");return}
-$("popularSection").hidden=!!query;$("browseTitle").textContent=query?"Search results":"Browse all";$("browseSection").querySelector(".section-note").textContent=query?"Apps matching your search.":"Explore available app integrations.";renderGrid("popularGrid",popularApps.filter(x=>!query||filtered.some(y=>y.slug===x.slug)),"No popular apps match your search.");renderGrid("catalogGrid",query?filtered:catalogItems.filter(x=>!popularApps.some(p=>p.slug===x.slug)),"No apps found. Try another search.")}
+$("popularSection").hidden=!!query;$("browseTitle").textContent=query?"Search results":"Browse all";$("browseSection").querySelector(".section-note").textContent=query?"Apps matching your search.":"Explore available app integrations.";renderGrid("popularGrid",popularApps.filter(x=>(!query||filtered.some(y=>y.slug===x.slug))&&matchesCategory(x)),"No popular apps match your search.");renderGrid("catalogGrid",query?filtered:catalogItems.filter(x=>!popularApps.some(p=>p.slug===x.slug)&&matchesCategory(x)),"No apps found. Try another search.")}
 async function searchCatalog(){if(!accessToken)return;status("Searching the app directory…");try{const data=await api({action:"plugin_catalog",query:$("appSearchInput").value.trim()});catalogItems=Array.isArray(data.items)?data.items:[];renderDirectory();status(catalogItems.length+" apps loaded from the app directory.")}catch(error){status(error.message,"bad");renderDirectory()}}
 async function refreshAccounts(){if(!accessToken)return;$("refreshBtn").disabled=true;try{const data=await api({action:"plugin_status"});connectedAccounts=Array.isArray(data.accounts)?data.accounts:[];$("accountText").textContent="Signed in to NEXORA AI";$("accountSubtext").textContent=connectedAccounts.filter(a=>a.status==="ACTIVE").length+" connected app account(s)";renderDirectory()}catch(error){status(error.message,"bad")}finally{$("refreshBtn").disabled=false}}
 async function connectApp(slug,button){if(button){button.disabled=true;button.textContent="Opening…"}try{const data=await api({action:"plugin_connect",toolkit:slug});if(!data.redirect_url)throw new Error("No secure connection link was returned.");location.href=data.redirect_url}catch(error){status(error.message,"bad");if(button){button.disabled=false;button.textContent="Connect"}}}
@@ -91,6 +138,7 @@ async function runTask(){const task=$("taskInput").value.trim();if(!task){showRe
 async function confirmTask(){if(!pendingActionId)return;$("confirmAction").disabled=true;$("confirmAction").textContent="Running…";try{const data=await api({action:"plugin_confirm",action_id:pendingActionId});pendingActionId="";$("confirmRow").classList.remove("show");if(data.status==="completed")showResult("Completed.\n\n"+pretty(data.result),"success");else showResult(pretty(data))}catch(error){showResult(error.message,"error")}finally{$("confirmAction").disabled=false;$("confirmAction").textContent="Confirm and run"}}
 function cancelTask(){pendingActionId="";$("confirmRow").classList.remove("show");showResult("Cancelled. No change was made to your connected app.")}
 async function initialize(){if(!supabaseClient){$("accountText").textContent="Sign-in service unavailable";$("accountSubtext").textContent="Refresh and try again.";return}try{const {data,error}=await supabaseClient.auth.getSession();if(error)throw error;accessToken=data.session?.access_token||"";if(!accessToken){$("accountText").textContent="Sign in to view your connected apps";$("accountSubtext").textContent="Your app connections are private to your NEXORA account.";$("signInLink").hidden=false;status("Sign in first to browse and connect apps.","warn");return}$("accountText").textContent="Signed in to NEXORA AI";$("accountSubtext").textContent=data.session.user.email||"Your connected apps";await refreshAccounts();await searchCatalog();if(new URLSearchParams(location.search).get("connected")==="1"){history.replaceState(null,"",location.pathname);status("Connection returned to NEXORA. Your app list has been refreshed.");await refreshAccounts()}}catch(error){$("accountText").textContent="Could not verify your NEXORA account";$("accountSubtext").textContent=error.message}}
+document.querySelectorAll(".category-chip").forEach(button=>button.addEventListener("click",()=>{document.querySelectorAll(".category-chip").forEach(x=>x.classList.toggle("active",x===button));selectedCategory=button.dataset.category;renderDirectory()}));
 document.querySelectorAll(".tab").forEach(button=>button.addEventListener("click",()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===button));currentTab=button.dataset.tab;renderDirectory();if(currentTab==="public"&&!catalogItems.length)searchCatalog()}));
 $("appSearchInput").addEventListener("input",renderDirectory);$("appSearchInput").addEventListener("keydown",e=>{if(e.key==="Enter")searchCatalog()});
 $("refreshBtn").addEventListener("click",async()=>{await refreshAccounts();if(currentTab==="public")await searchCatalog()});
