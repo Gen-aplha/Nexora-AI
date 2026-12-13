@@ -190,9 +190,9 @@ async function handlePluginAction(request, body, env, cors) {
       const slugs = searchResult && Array.isArray(searchResult.primary_tool_slugs) ? searchResult.primary_tool_slugs : [];
       if (!searchResult || !slugs.length) return pluginJson({status:"not_found",message:"I couldn't find a suitable connected-app action for that task. Try naming the app and the exact outcome you want."},200,cors);
       const slug = String(slugs[0]);
-      const toolkit = slug.split("_")[0].toLowerCase();
       const statuses = Array.isArray(searched.toolkit_connection_statuses) ? searched.toolkit_connection_statuses : [];
-      const toolkitStatus = statuses.find(item => String(item.toolkit || "").toLowerCase() === toolkit);
+      const toolkitStatus = statuses.find(item => slug.toUpperCase().startsWith(String(item.toolkit || "").toUpperCase() + "_"));
+      const toolkit = String(toolkitStatus?.toolkit || slug.split("_")[0]).toLowerCase();
       if (toolkitStatus && toolkitStatus.has_active_connection === false) {
         return pluginJson({status:"connect_required",toolkit:toolkit,message:"Connect " + (toolkitStatus.description || toolkit) + " before running this task."},200,cors);
       }
@@ -244,6 +244,7 @@ async function handlePluginAction(request, body, env, cors) {
         action_id:actionId,
         tool_slug:slug,
         summary:String(prepared.summary || "This action will make a change in your connected app."),
+        arguments_preview:prepared.arguments,
         message:"Please review and confirm before I make this change."
       },200,cors);
     }
