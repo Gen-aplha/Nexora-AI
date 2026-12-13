@@ -25,13 +25,13 @@ h1{font-size:30px;letter-spacing:-.8px;margin:0 0 7px}.subtitle{margin:0;color:v
 @media(max-width:480px){header{padding:0 15px}.grid{grid-template-columns:1fr}.templates{grid-template-columns:1fr}h1{font-size:27px}.app{min-height:145px}}
 
 .permission-backdrop{position:fixed;inset:0;background:#17132288;display:none;align-items:center;justify-content:center;padding:18px;z-index:30}.permission-backdrop.open{display:flex}.permission-dialog{width:min(100%,440px);background:#fff;border:1px solid #e8e5ee;border-radius:18px;padding:22px;box-shadow:0 18px 60px #0003}.permission-dialog h2{font-size:20px;margin:0 0 7px}.permission-dialog>p{font-size:13px;color:#74717c;line-height:1.5;margin:0 0 17px}.permission-choice{display:block;width:100%;text-align:left;background:#fff;border:1px solid #e5e2eb;border-radius:12px;padding:13px;margin:9px 0;cursor:pointer;color:#24212a}.permission-choice.selected{border:2px solid #7651d5;background:#f8f5ff;padding:12px}.permission-choice strong{display:block;font-size:13px;margin-bottom:4px}.permission-choice span{font-size:11px;line-height:1.45;color:#777;display:block}.permission-actions{display:flex;gap:9px;justify-content:flex-end;margin-top:17px}.permission-cancel{background:#f1f0f3;color:#333;border:0;border-radius:20px;padding:10px 15px;font-weight:650}.permission-continue{background:#7651d5;color:#fff;border:0;border-radius:20px;padding:10px 16px;font-weight:700}.permission-actions button{cursor:pointer}.permission-actions button:disabled{opacity:.55;cursor:wait}
-</style>
+.automation-card{margin:20px 0 22px;border:1px solid #e6e1ef;border-radius:14px;padding:15px 17px;display:flex;align-items:center;justify-content:space-between;gap:15px;background:#fbfaff}.automation-card strong{display:block;font-size:14px}.automation-card p{margin:5px 0 0;color:#777;font-size:12px;line-height:1.5}.automation-toggle{width:48px;height:28px;flex:0 0 48px;position:relative}.automation-toggle input{opacity:0;width:0;height:0}.automation-switch{position:absolute;inset:0;border-radius:20px;background:#c9c6cf;cursor:pointer;transition:.2s}.automation-switch:before{content:"";position:absolute;width:22px;height:22px;left:3px;top:3px;border-radius:50%;background:white;transition:.2s;box-shadow:0 1px 3px #0002}.automation-toggle input:checked+.automation-switch{background:#7651d5}.automation-toggle input:checked+.automation-switch:before{transform:translateX(20px)}.automation-toggle input:disabled+.automation-switch{opacity:.55;cursor:wait}.automation-status{font-size:11px;color:#7651d5;margin-top:7px;min-height:14px}</style>
 </head>
 <body>
 <header><a class="brand" href="chat.html">NEXORA <span>AI</span></a><div class="header-right"><a class="chat" href="chat.html">Back to chat</a></div></header>
 <main>
 <section><h1>Apps with COMPOSIO</h1><p class="subtitle">Find and connect the apps you use with NEXORA AI.</p></section>
-<div class="searchbox"><span class="glass">⌕</span><input id="search" class="search" type="search" placeholder="Search apps" aria-label="Search apps"></div>
+<section class="automation-card" aria-label="Global automation setting"><div><strong>Auto-execute for all connected apps</strong><p>Automatically run ordinary changes without asking each time. High-impact actions such as sending, deleting, sharing, purchases and payments will still require confirmation.</p><div class="automation-status" id="automationStatus">Loading setting…</div></div><label class="automation-toggle" aria-label="Enable auto-execute for all connected apps"><input id="autoExecuteToggle" type="checkbox" disabled><span class="automation-switch"></span></label></section>\n<div class="searchbox"><span class="glass">⌕</span><input id="search" class="search" type="search" placeholder="Search apps" aria-label="Search apps"></div>
 <nav class="tabs" id="categories" aria-label="App categories">
 <button class="tab active" data-category="All">All</button><button class="tab" data-category="Featured">Featured</button><button class="tab" data-category="Communication">Communication</button><button class="tab" data-category="Productivity">Productivity</button><button class="tab" data-category="Developer tools">Developer tools</button><button class="tab" data-category="Marketing">Marketing</button><button class="tab" data-category="Data & analytics">Data & analytics</button><button class="tab" data-category="Other">Other</button>
 </nav>
@@ -62,6 +62,30 @@ const SUPABASE_URL="https://jtwzxboewbzyuhlrfwnf.supabase.co";
 const SUPABASE_KEY="sb_publishable_EXZz3Lkvb9bB1I9huTQTeQ_rd6IMX2C";
 const supabaseClient=window.supabase?.createClient(SUPABASE_URL,SUPABASE_KEY);
 const API="https://nexora-composio-connect.mayankhindubro.workers.dev/api/toolkits";
+const AUTOMATION_API="https://nexora-composio-connect.mayankhindubro.workers.dev/api/automation-settings";
+const autoToggle=document.getElementById("autoExecuteToggle"),autoStatus=document.getElementById("automationStatus");
+async function loadAutomationSetting(){
+ try{
+  const sessionResult=await supabaseClient?.auth.getSession(),session=sessionResult?.data?.session;
+  if(!session?.access_token){autoStatus.textContent="Sign in on the Chat page to manage this setting.";autoToggle.disabled=true;return;}
+  const r=await fetch(AUTOMATION_API,{headers:{Authorization:"Bearer "+session.access_token},cache:"no-store"});
+  const d=await r.json();if(!r.ok)throw new Error(d.error||"Could not load setting.");
+  autoToggle.checked=d.auto_execute_low_risk===true;autoToggle.disabled=false;
+  autoStatus.textContent=autoToggle.checked?"Enabled for ordinary changes across connected apps.":"Off — changes ask for confirmation.";
+ }catch(e){autoStatus.textContent=e.message||"Could not load automation setting.";autoToggle.disabled=true;}
+}
+autoToggle.addEventListener("change",async()=>{
+ const desired=autoToggle.checked;autoToggle.disabled=true;autoStatus.textContent="Saving setting…";
+ try{
+  const sessionResult=await supabaseClient?.auth.getSession(),session=sessionResult?.data?.session;
+  if(!session?.access_token)throw new Error("Please sign in again.");
+  const r=await fetch(AUTOMATION_API,{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+session.access_token},body:JSON.stringify({auto_execute_low_risk:desired})});
+  const d=await r.json();if(!r.ok||!d.success)throw new Error(d.error||"Could not save setting.");
+  autoToggle.checked=d.auto_execute_low_risk===true;autoStatus.textContent=autoToggle.checked?"Enabled for ordinary changes across connected apps. High-impact actions still ask.":"Off — changes ask for confirmation.";
+ }catch(e){autoToggle.checked=!desired;autoStatus.textContent=e.message||"Could not save setting.";}
+ finally{autoToggle.disabled=false;}
+});
+
 const grid=document.getElementById("appGrid"),search=document.getElementById("search"),count=document.getElementById("count"),title=document.getElementById("listTitle");
 let apps=[],category="All";
 function safe(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
