@@ -155,6 +155,24 @@ async function handlePluginAction(request, body, env, cors) {
     const sessionId = await getComposioSession(env,user.id);
     const action = String(body.action || "");
 
+    if (action === "plugin_catalog") {
+      const search = String(body.query || "").trim().slice(0,80);
+      const path = "/toolkits?limit=30&sort_by=usage" + (search ? "&search=" + encodeURIComponent(search) : "");
+      const catalog = await composioRequest(env,path,"GET");
+      const accounts = await listUserAccounts(env,user.id);
+      const items = (Array.isArray(catalog.items) ? catalog.items : []).map(item => {
+        const slug = String(item.slug || "");
+        return {
+          slug:slug,
+          name:String(item.name || slug),
+          description:String(item.meta?.description || item.description || ""),
+          logo:String(item.meta?.logo || item.logo || ""),
+          connected:accounts.some(account => account.toolkit === slug && account.status === "ACTIVE")
+        };
+      });
+      return pluginJson({ok:true,items},200,cors);
+    }
+
     if (action === "plugin_status") {
       const accounts = await listUserAccounts(env,user.id);
       return pluginJson({ok:true,accounts},200,cors);
