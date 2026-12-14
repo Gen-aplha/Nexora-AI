@@ -153,10 +153,11 @@ async function listUserAccounts(env, userId) {
 function collectYouTubeVideoIds(value, out) {
   if (!value || typeof value !== "object") return;
   if (Array.isArray(value)) { for (const item of value) collectYouTubeVideoIds(item,out); return; }
-  const id = typeof value.id === "string" ? value.id :
+  const id = (value.contentDetails && typeof value.contentDetails.videoId === "string" ? value.contentDetails.videoId :
+    (value.snippet && value.snippet.resourceId && typeof value.snippet.resourceId.videoId === "string" ? value.snippet.resourceId.videoId :
     (value.id && typeof value.id.videoId === "string" ? value.id.videoId :
     (typeof value.videoId === "string" ? value.videoId :
-    (value.contentDetails && typeof value.contentDetails.videoId === "string" ? value.contentDetails.videoId : "")));
+    (typeof value.id === "string" && /^[A-Za-z0-9_-]{11}$/.test(value.id) ? value.id : "")))));
   if (/^[A-Za-z0-9_-]{11}$/.test(id) && value.snippet && value.snippet.publishedAt) out.add(id);
   for (const key of Object.keys(value)) collectYouTubeVideoIds(value[key],out);
 }
