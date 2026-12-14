@@ -3626,7 +3626,7 @@ async function streamBackend(payload, onChunk) {
 function isConnectedAppTask(text) {
   const value = String(text || "");
   const appMention = /\b(?:gmail|google\s+calendar|gcalendar|google\s+drive|google\s+docs|google\s+sheets|outlook|microsoft\s+365|slack|notion|github|discord|trello|asana|dropbox|hubspot|salesforce|linear|jira|zoom|telegram|whatsapp|airtable|figma|canva|youtube|youtube\s+studio)\b/i.test(value);
-  const actionMention = /\b(?:show|list|find|search|read|fetch|get|check|view|retrieve|summari[sz]e|create|add|make|send|draft|update|edit|delete|remove|schedule|book|upload|download|move|share|post|reply|label|archive|mark|organize|look\s+up)\b/i.test(value);
+  const actionMention = /\b(?:show|list|find|search|read|fetch|get|check|view|views?|retrieve|summari[sz]e|create|add|make|send|draft|update|edit|delete|remove|schedule|book|upload|download|move|share|post|reply|label|archive|mark|organize|look\s+up)\b/i.test(value);
   return appMention && actionMention;
 }
 async function postPluginAction(payload) {
