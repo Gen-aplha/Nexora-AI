@@ -202,8 +202,8 @@ async function handleYouTubeShortViews(env, sessionId) {
   const url = "https://www.youtube.com/shorts/" + video.id;
   return {
     status:"completed",
-    summary:"Your latest short-form upload has " + views.toLocaleString("en-IN") + " views.",
-    message:"Your latest short-form YouTube upload, **" + title + "**, has **" + views.toLocaleString("en-IN") + " views**.",
+    summary:"Latest short-form candidate (up to 3 minutes): " + views.toLocaleString("en-IN") + " views.",
+    message:"Your latest short-form candidate (up to 3 minutes), **" + title + "**, has **" + views.toLocaleString("en-IN") + " views**.",
     result:{title,view_count:views,published_at:published,video_id:video.id,url,classification:"Short-form candidate (duration up to 3 minutes)"}
   };
 }
