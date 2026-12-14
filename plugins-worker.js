@@ -142,7 +142,7 @@ async function listUserAccounts(env, userId) {
   const items = Array.isArray(result.items) ? result.items : [];
   return items.filter(item => item && item.user_id === userId).map(item => ({
     id:item.id,
-    toolkit:item.toolkit?.slug || "",
+    toolkit:(typeof item.toolkit === "string" ? item.toolkit : item.toolkit?.slug) || item.toolkit_slug || "",
     alias:item.alias || "",
     status:item.status || "UNKNOWN",
     created_at:item.created_at || ""
@@ -171,7 +171,7 @@ function youtubeDurationSeconds(value) {
   const m = /^PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$/.exec(String(value || ""));
   return m ? Number(m[1]||0)*3600 + Number(m[2]||0)*60 + Number(m[3]||0) : Infinity;
 }
-async function handleYouTubeShortViews(env, sessionId) {
+async function handleYouTubeShortViews(env, sessionId, userId) {
   const searched = await composioRequest(env,"/tool_router/session/" + encodeURIComponent(sessionId) + "/search","POST",{
     queries:[{use_case:"list videos uploaded to the authenticated user's YouTube channel and retrieve video statistics"}]
   });
@@ -179,8 +179,9 @@ async function handleYouTubeShortViews(env, sessionId) {
   const slugs = [...(result?.primary_tool_slugs || []),...(result?.related_tool_slugs || [])];
   const listSlug = slugs.find(x => /YOUTUBE_LIST_CHANNEL_VIDEOS/i.test(x));
   const detailsSlug = slugs.find(x => /YOUTUBE_GET_VIDEO_DETAILS_BATCH/i.test(x));
-  const status = (searched.toolkit_connection_statuses || []).find(x => String(x.toolkit||"").toLowerCase()==="youtube");
-  if (!status || status.has_active_connection === false) {
+  const accounts = await listUserAccounts(env,userId);
+  const hasYouTubeAccount = accounts.some(account => String(account.toolkit).toLowerCase() === "youtube" && String(account.status).toUpperCase() === "ACTIVE");
+  if (!hasYouTubeAccount) {
     return {status:"connect_required",toolkit:"youtube",message:"Connect your YouTube account in NEXORA Apps, then ask again for your latest Short's views."};
   }
   if (!listSlug || !detailsSlug) return {status:"not_found",message:"NEXORA could not find the required YouTube video-list and statistics actions."};
@@ -279,7 +280,7 @@ async function handlePluginAction(request, body, env, cors) {
       const task = String(body.task || "").trim();
       if (!task || task.length > 2000) return pluginJson({error:"Enter a task of up to 2,000 characters."},400,cors);
       if (/(youtube|shorts?).*(views?|latest|last)|(views?).*(youtube|shorts?)|how many.*views/i.test(task)) {
-        const shortResult = await handleYouTubeShortViews(env,sessionId);
+        const shortResult = await handleYouTubeShortViews(env,sessionId,user.id);
         return pluginJson(shortResult,200,cors);
       }
       const searched = await composioRequest(env,"/tool_router/session/" + encodeURIComponent(sessionId) + "/search","POST",{
@@ -291,9 +292,12 @@ async function handlePluginAction(request, body, env, cors) {
       const slug = String(slugs[0]);
       const statuses = Array.isArray(searched.toolkit_connection_statuses) ? searched.toolkit_connection_statuses : [];
       const toolkitStatus = statuses.find(item => slug.toUpperCase().startsWith(String(item.toolkit || "").toUpperCase() + "_"));
-      const toolkit = String(toolkitStatus?.toolkit || slug.split("_")[0]).toLowerCase();
-      if (toolkitStatus && toolkitStatus.has_active_connection === false) {
-        return pluginJson({status:"connect_required",toolkit:toolkit,message:"Connect " + (toolkitStatus.description || toolkit) + " before running this task."},200,cors);
+      const accounts = await listUserAccounts(env,user.id);
+      const matchingAccount = accounts.find(account => account.toolkit && slug.toUpperCase().startsWith(String(account.toolkit).toUpperCase() + "_"));
+      const toolkit = String(toolkitStatus?.toolkit || matchingAccount?.toolkit || slug.split("_")[0]).toLowerCase();
+      const hasActiveAccount = accounts.some(account => String(account.toolkit).toLowerCase() === toolkit && String(account.status).toUpperCase() === "ACTIVE");
+      if (!hasActiveAccount) {
+        return pluginJson({status:"connect_required",toolkit:toolkit,message:"No active " + (toolkitStatus?.description || toolkit) + " account was found in NEXORA. Open Apps to check its connection."},200,cors);
       }
       const schemaEntry = searched.tool_schemas && searched.tool_schemas[slug];
       const inputSchema = schemaEntry && schemaEntry.input_schema;
