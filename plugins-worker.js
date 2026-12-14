@@ -149,6 +149,64 @@ async function listUserAccounts(env, userId) {
   }));
 }
 
+
+function collectYouTubeVideoIds(value, out) {
+  if (!value || typeof value !== "object") return;
+  if (Array.isArray(value)) { for (const item of value) collectYouTubeVideoIds(item,out); return; }
+  const id = typeof value.id === "string" ? value.id :
+    (value.id && typeof value.id.videoId === "string" ? value.id.videoId :
+    (typeof value.videoId === "string" ? value.videoId :
+    (value.contentDetails && typeof value.contentDetails.videoId === "string" ? value.contentDetails.videoId : "")));
+  if (/^[A-Za-z0-9_-]{11}$/.test(id) && value.snippet && value.snippet.publishedAt) out.add(id);
+  for (const key of Object.keys(value)) collectYouTubeVideoIds(value[key],out);
+}
+function collectYouTubeVideoDetails(value, out) {
+  if (!value || typeof value !== "object") return;
+  if (Array.isArray(value)) { for (const item of value) collectYouTubeVideoDetails(item,out); return; }
+  if (typeof value.id === "string" && /^[A-Za-z0-9_-]{11}$/.test(value.id) && value.statistics && value.contentDetails) out.push(value);
+  for (const key of Object.keys(value)) collectYouTubeVideoDetails(value[key],out);
+}
+function youtubeDurationSeconds(value) {
+  const m = /^PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$/.exec(String(value || ""));
+  return m ? Number(m[1]||0)*3600 + Number(m[2]||0)*60 + Number(m[3]||0) : Infinity;
+}
+async function handleYouTubeShortViews(env, sessionId) {
+  const searched = await composioRequest(env,"/tool_router/session/" + encodeURIComponent(sessionId) + "/search","POST",{
+    queries:[{use_case:"list videos uploaded to the authenticated user's YouTube channel and retrieve video statistics"}]
+  });
+  const result = Array.isArray(searched.results) ? searched.results[0] : null;
+  const slugs = [...(result?.primary_tool_slugs || []),...(result?.related_tool_slugs || [])];
+  const listSlug = slugs.find(x => /YOUTUBE_LIST_CHANNEL_VIDEOS/i.test(x));
+  const detailsSlug = slugs.find(x => /YOUTUBE_GET_VIDEO_DETAILS_BATCH/i.test(x));
+  const status = (searched.toolkit_connection_statuses || []).find(x => String(x.toolkit||"").toLowerCase()==="youtube");
+  if (!status || status.has_active_connection === false) {
+    return {status:"connect_required",toolkit:"youtube",message:"Connect your YouTube account in NEXORA Apps, then ask again for your latest Short's views."};
+  }
+  if (!listSlug || !detailsSlug) return {status:"not_found",message:"NEXORA could not find the required YouTube video-list and statistics actions."};
+  const listResult = await executeComposioTool(env,sessionId,listSlug,{mine:true,part:"snippet",maxResults:50});
+  const ids = new Set();
+  collectYouTubeVideoIds(listResult,ids);
+  const videoIds = Array.from(ids).slice(0,50);
+  if (!videoIds.length) return {status:"completed",message:"No uploaded videos were returned for your connected YouTube channel.",summary:"No uploads found."};
+  const detailResult = await executeComposioTool(env,sessionId,detailsSlug,{id:videoIds,parts:["snippet","statistics","contentDetails"]});
+  const details = [];
+  collectYouTubeVideoDetails(detailResult,details);
+  const candidates = details.filter(v => youtubeDurationSeconds(v.contentDetails.duration) <= 180 && v.snippet && v.snippet.publishedAt);
+  candidates.sort((a,b)=>Date.parse(b.snippet.publishedAt)-Date.parse(a.snippet.publishedAt));
+  if (!candidates.length) return {status:"completed",message:"I found your recent uploads, but couldn't reliably identify a YouTube Short among them. YouTube's video-list API doesn't label uploads as Shorts.",summary:"No identifiable Short found."};
+  const video = candidates[0];
+  const views = Number(video.statistics.viewCount || 0);
+  const title = String(video.snippet.title || "Your latest Short");
+  const published = String(video.snippet.publishedAt || "");
+  const url = "https://www.youtube.com/shorts/" + video.id;
+  return {
+    status:"completed",
+    summary:"Your latest short-form upload has " + views.toLocaleString("en-IN") + " views.",
+    message:"Your latest short-form YouTube upload, **" + title + "**, has **" + views.toLocaleString("en-IN") + " views**.",
+    result:{title,view_count:views,published_at:published,video_id:video.id,url,classification:"Short-form candidate (duration up to 3 minutes)"}
+  };
+}
+
 async function handlePluginAction(request, body, env, cors) {
   try {
     const user = await getVerifiedUser(request);
@@ -219,6 +277,10 @@ async function handlePluginAction(request, body, env, cors) {
     if (action === "plugin_run") {
       const task = String(body.task || "").trim();
       if (!task || task.length > 2000) return pluginJson({error:"Enter a task of up to 2,000 characters."},400,cors);
+      if (/(youtube|shorts?).*(views?|latest|last)|(views?).*(youtube|shorts?)|how many.*views/i.test(task)) {
+        const shortResult = await handleYouTubeShortViews(env,sessionId);
+        return pluginJson(shortResult,200,cors);
+      }
       const searched = await composioRequest(env,"/tool_router/session/" + encodeURIComponent(sessionId) + "/search","POST",{
         queries:[{use_case:task}]
       });
