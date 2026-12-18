@@ -3623,58 +3623,6 @@ async function streamBackend(payload, onChunk) {
   return fullText;
 }
 
-function isConnectedAppTask(text) {
-  const value = String(text || "");
-  const appMention = /\b(?:gmail|google\s+calendar|gcalendar|google\s+drive|google\s+docs|google\s+sheets|outlook|microsoft\s+365|slack|notion|github|discord|trello|asana|dropbox|hubspot|salesforce|linear|jira|zoom|telegram|whatsapp|airtable|figma|canva|youtube|youtube\s+studio)\b/i.test(value);
-  const actionMention = /\b(?:show|list|find|search|read|fetch|get|check|view|views?|retrieve|summari[sz]e|create|add|make|send|draft|update|edit|delete|remove|schedule|book|upload|download|move|share|post|reply|label|archive|mark|organize|look\s+up)\b/i.test(value);
-  return appMention && actionMention;
-}
-async function postPluginAction(payload) {
-  if (supabaseClient) {
-    try {
-      const {data} = await supabaseClient.auth.getSession();
-      if (data?.session) supabaseSession = data.session;
-    } catch (_) {}
-  }
-  let response;
-  try {
-    response = await fetch(STREAM_API_URL, {
-      method:"POST",
-      headers:{"Content-Type":"application/json",...(supabaseSession?.access_token?{"Authorization":"Bearer "+supabaseSession.access_token}:{})},
-      body:JSON.stringify(payload)
-    });
-  } catch (_) {
-    throw new Error("Could not reach the connected-app service. Check your internet connection and try again.");
-  }
-  const raw = await response.text();
-  let data = {};
-  try { data = raw ? JSON.parse(raw) : {}; }
-  catch (_) { throw new Error("The connected-app service returned an unreadable response."); }
-  if (!response.ok) throw new Error(data.error || ("Connected-app service error: HTTP " + response.status));
-  if (data.error) throw new Error(data.error);
-  return data;
-}
-function pluginResultText(data) {
-  if (data.status === "connect_required") {
-    return (data.message || "This app needs to be connected first.") + "\n\nOpen [NEXORA Apps](https://gen-aplha.github.io/Nexora-AI/plugins.html), connect the requested app, then retry your task.";
-  }
-  if (data.status === "clarification_required" || data.status === "not_found" || data.status === "schema_unavailable") {
-    return data.message || "The connected-app service could not prepare this task.";
-  }
-  if (data.status === "confirmation_required") {
-    return "**Confirmation required**\n\n" + (data.summary || data.message || "Review this action before it runs.") + "\n\nNothing has been changed yet. Tap **Confirm and run** below to continue.";
-  }
-  if (data.status === "completed") {
-    if (data.message) return "**Completed using the connected app.**\n\n" + data.message;
-    let resultText = "";
-    try { resultText = JSON.stringify(data.result ?? {}, null, 2); }
-    catch (_) { resultText = String(data.result || ""); }
-    if (resultText.length > 12000) resultText = resultText.slice(0,12000) + "\n… (result shortened)";
-    return "**Completed using the connected app.**" + (data.summary ? "\n\n" + data.summary : "") + (resultText ? "\n\n\`\`\`json\n" + resultText + "\n\`\`\`" : "");
-  }
-  return data.message || "The connected-app service returned an unexpected status.";
-}
-
 // Add the NEXORA N-only brand watermark to AI-created image outputs.
 async function addNexoraWatermark(imageData) {
   const source = new Image();
@@ -3945,39 +3893,6 @@ async function sendMessage(text, options = {}) {
       typing.bubble.innerHTML = renderMarkdown(CREATOR_REPLY);
       session.messages.push({role:"bot",text:CREATOR_REPLY});
       voiceReplyToSpeak = CREATOR_REPLY;
-    } else if (!files.length && isConnectedAppTask(message)) {
-      const pluginData = await postPluginAction({action:"plugin_run",task:message});
-      const pluginText = pluginResultText(pluginData);
-      typing.bubble.innerHTML = renderMarkdown(pluginText);
-      if (pluginData.status === "confirmation_required" && pluginData.action_id) {
-        const confirmButton = document.createElement("button");
-        confirmButton.type = "button";
-        confirmButton.textContent = "Confirm and run";
-        confirmButton.style.cssText = "margin-top:12px;padding:10px 16px;border:0;border-radius:10px;background:var(--accent,#7c3aed);color:#fff;font-weight:600;cursor:pointer;";
-        confirmButton.addEventListener("click", async () => {
-          if (confirmButton.disabled) return;
-          confirmButton.disabled = true;
-          confirmButton.textContent = "Running…";
-          try {
-            const confirmed = await postPluginAction({action:"plugin_confirm",action_id:pluginData.action_id});
-            const confirmedText = pluginResultText(confirmed);
-            typing.bubble.innerHTML = renderMarkdown(confirmedText);
-            if (confirmed.status !== "completed") confirmButton.disabled = false;
-            const botEntry = session.messages[session.messages.length-1];
-            if (botEntry && botEntry.role === "bot") botEntry.text = confirmedText;
-            session.updatedAt = Date.now();
-            saveSessions();
-          } catch (confirmError) {
-            confirmButton.disabled = false;
-            confirmButton.textContent = "Retry confirmation";
-            const errorText = "The action could not be confirmed: " + (confirmError.message || "Please try again.");
-            typing.bubble.innerHTML = renderMarkdown(errorText);
-          }
-        });
-        typing.bubble.appendChild(confirmButton);
-      }
-      session.messages.push({role:"bot",text:pluginText});
-      voiceReplyToSpeak = pluginText;
     } else {
       const textFiles = files.filter(item => item.kind === "text");
       const imageFiles = files.filter(item => item.kind === "image");
