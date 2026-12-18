@@ -32,33 +32,52 @@
 </main>
 <p class="footer">NEXORA · Apps</p>
 </div>
-<div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="detailName"><div class="dialog"><div class="dialog-top"><span class="eyebrow">APP DETAILS</span><button class="close" id="close" type="button" aria-label="Close">×</button></div><div class="detail-head"><div class="app-icon" id="detailIcon">✦</div><div><h2 id="detailName">App</h2><p id="detailState">Available to connect</p></div></div><p class="detail-desc" id="detailDesc"></p><p class="detail-note" id="connectError" role="status">Connect this app through Composio to make its supported actions available in NEXORA. You can disconnect it at any time.</p><div class="dialog-actions"><button class="secondary" id="dismiss" type="button">Close</button><button class="primary" id="connect" type="button">Connect</button></div></div></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <script>
-const PLUGIN_API="https://nexora-ai-stream.mayankhindubro.workers.dev";
-const SUPABASE_URL="https://jtwzxboewbzyuhlrfwnf.supabase.co";
-const SUPABASE_PUBLISHABLE_KEY="sb_publishable_EXZz3Lkvb9bB1I9huTQTeQ_rd6IMX2C";
-const supabaseClient=window.supabase&&window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
-let accessToken="",connectedAccounts=[],catalogItems=[],activeCategory="Featured",selectedApp=null;
+const apps=[
+ {name:"Gmail",slug:"gmail",description:"Email and inbox tools.",category:"Productivity",icon:"✉️"},
+ {name:"Google Drive",slug:"google_drive",description:"Files and cloud storage tools.",category:"Productivity",icon:"📁"},
+ {name:"Google Calendar",slug:"google_calendar",description:"Calendar and scheduling tools.",category:"Productivity",icon:"📅"},
+ {name:"YouTube",slug:"youtube",description:"Video and channel tools.",category:"Lifestyle",icon:"▶️"},
+ {name:"GitHub",slug:"github",description:"Repositories and development tools.",category:"Productivity",icon:"🐙"},
+ {name:"Slack",slug:"slack",description:"Team communication tools.",category:"Productivity",icon:"💬"},
+ {name:"Notion",slug:"notion",description:"Notes and workspace tools.",category:"Productivity",icon:"📝"},
+ {name:"Spotify",slug:"spotify",description:"Music and playlist tools.",category:"Lifestyle",icon:"🎵"},
+ {name:"Canva",slug:"canva",description:"Design and creative tools.",category:"Lifestyle",icon:"🎨"},
+ {name:"Dropbox",slug:"dropbox",description:"Cloud file storage tools.",category:"Productivity",icon:"📦"},
+ {name:"Google Sheets",slug:"google_sheets",description:"Spreadsheet tools.",category:"Productivity",icon:"📊"},
+ {name:"Trello",slug:"trello",description:"Project and task management tools.",category:"Productivity",icon:"📋"}
+];
+let activeCategory="Featured";
 const $=id=>document.getElementById(id);
-function setStatus(message,error){$("status").textContent=message||"";$("status").className="status"+(error?" error":"")}
-async function api(payload){if(!accessToken)throw new Error("Sign in to NEXORA first.");const controller=new AbortController();const isConnect=payload&&payload.action==="plugin_connect";const timeout=setTimeout(()=>controller.abort(),isConnect?12000:25000);let response;try{response=await fetch(PLUGIN_API,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+accessToken},body:JSON.stringify(payload),signal:controller.signal})}catch(error){if(error.name==="AbortError")throw new Error(isConnect?"Composio did not return a connection link within 12 seconds. Please try Connect again.":"The request timed out. Please try again.");throw new Error("Could not reach the NEXORA connection service. Check your internet and try again.")}finally{clearTimeout(timeout)}const data=await response.json().catch(()=>({error:"The server returned an unreadable response."}));if(!response.ok||data.error)throw new Error(data.error||("Request failed ("+response.status+")"));return data}
-function isConnected(slug){return connectedAccounts.some(a=>a.toolkit===slug&&a.status==="ACTIVE")}
-function categoryFor(item){const value=((item.name||"")+" "+(item.slug||"")+" "+(item.description||"")).toLowerCase();if(/travel|hotel|flight|restaurant|food|music|spotify|apple.?music|map|weather|fitness|shopping|booking|trip|event|movie|ticket|airbnb/.test(value))return "Lifestyle";return "Productivity"}
-function iconFor(item){const name=(item.name||"").toLowerCase();const known=[[/google/, "🌐"],[/gmail|mail|outlook/,"✉️"],[/slack|discord|telegram|whatsapp/,"💬"],[/drive|dropbox|box/,"📁"],[/calendar/,"📅"],[/github/,"🐙"],[/notion/,"📝"],[/sheet|excel/,"📊"],[/spotify|music/,"🎵"],[/canva/,"🎨"],[/trello/,"📋"]];for(const pair of known)if(pair[0].test(name))return pair[1];return "✦"}
-function setLogo(el,item){el.textContent=iconFor(item);const url=String(item.logo||"");if(/^https:\/\//i.test(url)){const img=document.createElement("img");img.src=url;img.alt="";img.referrerPolicy="no-referrer";img.onerror=()=>{img.remove();el.textContent=iconFor(item)};el.textContent="";el.append(img)}}
-function openDetails(item){selectedApp=item;$("detailName").textContent=item.name||item.slug;$("detailDesc").textContent=item.description||"Connect this app to use its supported features in NEXORA.";$("detailState").textContent=isConnected(item.slug)?"Connected to NEXORA":"Available to connect";setLogo($("detailIcon"),item);$("connect").textContent=isConnected(item.slug)?"Disconnect":"Connect";$("overlay").classList.add("show")}
-function closeDetails(){$("overlay").classList.remove("show");selectedApp=null}
-function makeRow(item){const row=document.createElement("button");row.type="button";row.className="app-row";const icon=document.createElement("span");icon.className="app-icon";setLogo(icon,item);const info=document.createElement("span");info.className="app-info";const name=document.createElement("span");name.className="app-name";name.textContent=item.name||item.slug;if(isConnected(item.slug)){const connected=document.createElement("span");connected.className="connected";connected.textContent="Connected";name.append(connected)}const desc=document.createElement("span");desc.className="app-desc";desc.textContent=item.description||"Connect this app to NEXORA";info.append(name,desc);const arrow=document.createElement("span");arrow.className="app-arrow";arrow.textContent="›";row.append(icon,info,arrow);row.addEventListener("click",()=>openDetails(item));return row}
-function render(){const query=$("search").value.trim().toLowerCase();let items=catalogItems.filter(item=>(String(item.name||"")+" "+String(item.slug||"")+" "+String(item.description||"")).toLowerCase().includes(query));if(activeCategory==="Lifestyle")items=items.filter(item=>categoryFor(item)==="Lifestyle");if(activeCategory==="Productivity")items=items.filter(item=>categoryFor(item)==="Productivity");$("listTitle").textContent=query?"Search results":activeCategory==="Featured"?"Apps":activeCategory+" apps";const grid=$("appGrid");grid.innerHTML="";if(!items.length){const empty=document.createElement("div");empty.className="empty";empty.textContent=query?"No apps match your search.":"No apps are currently available in this category.";grid.append(empty)}else{items.forEach(item=>grid.append(makeRow(item)))}}
-async function loadCatalog(){setStatus("Loading apps from Composio…");try{const data=await api({action:"plugin_catalog"});catalogItems=Array.isArray(data.items)?data.items:[];render();setStatus(catalogItems.length+" Composio apps available.");}catch(error){setStatus(error.message,true);render()}}
-async function refreshStatus(){try{const data=await api({action:"plugin_status"});connectedAccounts=Array.isArray(data.accounts)?data.accounts:[];render()}catch(error){setStatus(error.message,true)}}
-async function connectApp(){if(!selectedApp)return;const button=$("connect");const app=selectedApp;const disconnecting=isConnected(app.slug);button.disabled=true;button.textContent=disconnecting?"Disconnecting…":"Opening Composio…";$("connectError").textContent="";try{if(disconnecting){const account=connectedAccounts.find(a=>a.toolkit===app.slug&&a.status==="ACTIVE");if(!account)throw new Error("Connected account was not found.");if(!confirm("Disconnect "+(account.alias||app.name)+" from NEXORA?"))return;await api({action:"plugin_disconnect",connected_account_id:account.id});await refreshStatus();closeDetails();setStatus("App disconnected.");}else{const data=await api({action:"plugin_connect",toolkit:app.slug});if(!data.redirect_url)throw new Error("Composio did not return a secure connection link.");window.location.href=data.redirect_url;return}}catch(error){const message=error.message||"The connection could not be started.";setStatus(message,true);$("connectError").textContent=message}finally{button.disabled=false;if(selectedApp)button.textContent=isConnected(selectedApp.slug)?"Disconnect":"Connect"}}
-async function initialize(){if(!supabaseClient){setStatus("Sign-in service is unavailable.",true);return}try{const result=await supabaseClient.auth.getSession();if(result.error)throw result.error;accessToken=result.data.session?.access_token||"";if(!accessToken){setStatus("Sign in to NEXORA to browse and connect apps.",true);return}await refreshStatus();await loadCatalog();if(new URLSearchParams(location.search).get("connected")==="1"){history.replaceState(null,"",location.pathname);await refreshStatus();setStatus("App connection updated.")}}catch(error){setStatus(error.message,true)}}
-document.querySelectorAll(".tab").forEach(tab=>tab.addEventListener("click",()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===tab));activeCategory=tab.dataset.category;render()}));
-$("search").addEventListener("input",render);$("close").addEventListener("click",closeDetails);$("dismiss").addEventListener("click",closeDetails);$("overlay").addEventListener("click",event=>{if(event.target===$("overlay"))closeDetails()});$("connect").addEventListener("click",connectApp);
-if(supabaseClient)supabaseClient.auth.onAuthStateChange((_event,session)=>{accessToken=session?.access_token||"";if(accessToken){refreshStatus();loadCatalog()}else{connectedAccounts=[];catalogItems=[];render();setStatus("Sign in to NEXORA to browse and connect apps.",true)}});
-initialize();
+function showWorkNotice(){ $("status").textContent="Page is under work"; $("status").className="status"; }
+function render(){
+ const query=$("search").value.trim().toLowerCase();
+ let items=apps.filter(a=>(a.name+" "+a.description).toLowerCase().includes(query));
+ if(activeCategory!=="Featured")items=items.filter(a=>a.category===activeCategory);
+ $("listTitle").textContent=query?"Search results":activeCategory==="Featured"?"Apps":activeCategory+" apps";
+ const grid=$("appGrid");grid.innerHTML="";
+ if(!items.length){const empty=document.createElement("div");empty.className="empty";empty.textContent="No apps match your search.";grid.append(empty);return;}
+ for(const app of items){
+  const row=document.createElement("div");row.className="app-row";
+  const icon=document.createElement("span");icon.className="app-icon";icon.textContent=app.icon;
+  const info=document.createElement("span");info.className="app-info";
+  const name=document.createElement("span");name.className="app-name";name.textContent=app.name;
+  const desc=document.createElement("span");desc.className="app-desc";desc.textContent=app.description;
+  info.append(name,desc);
+  const view=document.createElement("button");view.type="button";view.className="app-view";view.textContent="View";
+  view.addEventListener("click",showWorkNotice);
+  row.append(icon,info,view);grid.append(row);
+ }
+}
+document.querySelectorAll(".tab").forEach(tab=>tab.addEventListener("click",()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===tab));activeCategory=tab.dataset.category;render();}));
+$("search").addEventListener("input",render);
+render();
 </script>
+<style>
+.app-view{flex:0 0 auto;border:1px solid #dedee7;background:#fff;color:#5b43a6;border-radius:18px;padding:7px 13px;font:600 12px inherit;cursor:pointer}
+.app-view:hover{background:#f5f2fc}
+</style>
 </body>
+
 </html>
