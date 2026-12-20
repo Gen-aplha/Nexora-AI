@@ -1503,7 +1503,7 @@ body[data-theme="dark"] .library-note{color:#a7abc2!important;border-color:#3438
 
       <button class="side-link" id="projectsBtn"><span class="side-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 7.5h6l2 2h9v9h-17z"/><path d="M3.5 7.5v-2h6l2 2"/></svg></span><span>Projects</span></button>
       <button class="side-link" data-coming="Scheduled"><span class="side-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/></svg></span><span>Smart Notifications</span></button>
-      <a class="side-link" id="pluginsNavLink" href="plugins.html" style="text-decoration:none!important"><span class="side-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22v-5"/><path d="M9 8V2M15 8V2"/><path d="M18 8v4a6 6 0 0 1-12 0V8z"/></svg></span><span>Plugins</span></a>
+      <button class="side-link" id="pluginsNavLink" type="button" data-coming="Plugins"><span class="side-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22v-5"/><path d="M9 8V2M15 8V2"/><path d="M18 8v4a6 6 0 0 1-12 0V8z"/></svg></span><span>Plugins</span></button>
       <button class="side-link" id="exploreToggle" type="button" aria-expanded="false"><span class="side-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg></span><span>Explore</span></button>
       
       <button class="side-link" id="personalizationBtn" type="button" hidden><span class="side-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.2"/><path d="M5 20c.5-3.5 3.1-5.5 7-5.5s6.5 2 7 5.5M18.5 4.5l.8 1.7 1.7.8-1.7.8-.8-1.7-.8 1.7-1.7-.8 1.7-.8z"/></svg></span><span>Personalization</span></button>
@@ -4060,7 +4060,9 @@ document.querySelectorAll("[data-coming]").forEach(btn=>btn.addEventListener("cl
  if(feature==="Projects"){
    const name=prompt("What project would you like to work on?");
    if(name&&name.trim())sendMessage("Help me create and manage this project: "+name.trim()+". Start with a clear plan and milestones.");
- }else if(feature==="Scheduled"){
+ }else if(feature==="Plugins"){
+   if(typeof showToast==="function")showToast("Plugins are coming soon.");
+  }else if(feature==="Scheduled"){
    if(typeof window.openNexoraSmartNotifications==="function")window.openNexoraSmartNotifications();
    else if(typeof showToast==="function")showToast("Smart Notifications are loading. Please try again.");
  }
