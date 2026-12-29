@@ -3822,6 +3822,67 @@ async function sampleVideoFrames(videoItem, question, progress) {
   return "Video analysis of "+videoItem.name+":\n\n"+out.join("\n\n");
  } finally {URL.revokeObjectURL(video.src);video.remove();}
 }
+async function createA4PrintLayout(imageData, sideMarginCm = 4) {
+  const source = new Image();
+  source.decoding = "async";
+  source.src = imageData;
+  await new Promise((resolve, reject) => {
+    source.onload = resolve;
+    source.onerror = () => reject(new Error("The attached picture could not be opened. Please try uploading it again."));
+  });
+  const canvas = document.createElement("canvas");
+  canvas.width = 2480;
+  canvas.height = 3508;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) throw new Error("Your browser could not prepare the print page.");
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  const margin = Math.round(sideMarginCm * canvas.width / 21);
+  const maxWidth = canvas.width - margin * 2;
+  const maxHeight = canvas.height - Math.round(2 * canvas.height / 29.7);
+  const scale = Math.min(maxWidth / source.naturalWidth, maxHeight / source.naturalHeight);
+  const width = Math.round(source.naturalWidth * scale);
+  const height = Math.round(source.naturalHeight * scale);
+  ctx.drawImage(source, Math.round((canvas.width - width) / 2), Math.round((canvas.height - height) / 2), width, height);
+  return canvas.toDataURL("image/jpeg", 0.94);
+}
+function showPrintLayoutResult(container, printData) {
+  container.innerHTML = "";
+  const caption = document.createElement("p");
+  caption.textContent = "Your A4 print layout is ready. The picture is centered with 4 cm margins on the left and right.";
+  const preview = document.createElement("img");
+  preview.className = "generated-image";
+  preview.alt = "A4 print layout preview with 4 cm side margins";
+  preview.src = printData;
+  preview.style.maxWidth = "min(100%, 360px)";
+  const download = document.createElement("a");
+  download.className = "download-image";
+  download.textContent = "⬇ Download print-ready image";
+  download.href = printData;
+  download.download = "NEXORA-A4-print-layout.jpg";
+  const printButton = document.createElement("button");
+  printButton.type = "button";
+  printButton.className = "tool-btn";
+  printButton.textContent = "Print";
+  printButton.addEventListener("click", () => {
+    const printWindow = window.open("", "_blank");
+    if (!printWindow) {
+      caption.textContent = "Pop-up blocked. Download the print-ready image, open it, and choose Print.";
+      return;
+    }
+    printWindow.document.open();
+    printWindow.document.write("<!doctype html><html><head><title>NEXORA print layout</title><style>@page{size:A4 portrait;margin:0}html,body{margin:0;width:210mm;height:297mm}img{display:block;width:210mm;height:297mm}</style></head><body><img id='printImage' src='" + printData + "'></body></html>");
+    printWindow.document.close();
+    const printImage = printWindow.document.getElementById("printImage");
+    printImage.onload = () => { printWindow.focus(); printWindow.print(); };
+    if (printImage.complete) { printWindow.focus(); printWindow.print(); }
+  });
+  const actions = document.createElement("div");
+  actions.className = "message-actions";
+  actions.append(download, printButton);
+  container.append(caption, preview, actions);
+}
+
 async function sendMessage(text, options = {}) {
   const message = text.trim();
   // Capture the voice-turn state at submission time so the reply is still
@@ -3862,6 +3923,8 @@ async function sendMessage(text, options = {}) {
   const typing = addMessage("bot", "", {typing:true});
   try {
     const pdfFiles = files.filter(item => item.kind === "text" && (/\.pdf$/i.test(item.name || "") || /^PDF CONTENT/i.test(item.text || "")));
+    const attachedImages = files.filter(item => item.kind === "image");
+    const printLayoutIntent = attachedImages.length === 1 && /\\b(print|printout|printing|paper|page|margin|margins)\\b/i.test(message) && /\\b(center|centre|middle|side|margin|\\d+\\s*cm)\\b/i.test(message);
     if (options.webSearch && !files.length) {
       const urlMatch = message.match(/https?:\/\/[^\s<>"']+/i);
       const pageUrl = urlMatch ? urlMatch[0].replace(/[),.!?]+$/, "") : "";
@@ -3874,6 +3937,12 @@ async function sendMessage(text, options = {}) {
       typing.bubble.innerHTML = renderMarkdown(pdfGuidance);
       session.messages.push({role:"bot",text:pdfGuidance});
       voiceReplyToSpeak = pdfGuidance;
+    } else if (printLayoutIntent) {
+      const printData = await createA4PrintLayout(attachedImages[0].data, 4);
+      showPrintLayoutResult(typing.bubble, printData);
+      const printReply = "Your A4 print layout is ready with the picture centered and 4 cm left and right margins.";
+      session.messages.push({role:"bot",text:printReply});
+      voiceReplyToSpeak = printReply;
     } else if (isNexoraWebsiteQuestion(message) && !files.length) {
       const websiteReply = "Here is the official NEXORA AI website: " + NEXORA_OFFICIAL_WEBSITE;
       typing.bubble.innerHTML = renderMarkdown(websiteReply);
