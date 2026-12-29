@@ -3825,10 +3825,10 @@ async function sampleVideoFrames(videoItem, question, progress) {
 async function createA4PrintLayout(imageData, sideMarginCm = 4) {
   const source = new Image();
   source.decoding = "async";
-  source.src = imageData;
   await new Promise((resolve, reject) => {
     source.onload = resolve;
     source.onerror = () => reject(new Error("The attached picture could not be opened. Please try uploading it again."));
+    source.src = imageData;
   });
   const canvas = document.createElement("canvas");
   canvas.width = 2480;
