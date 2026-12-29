@@ -3924,7 +3924,7 @@ async function sendMessage(text, options = {}) {
   try {
     const pdfFiles = files.filter(item => item.kind === "text" && (/\.pdf$/i.test(item.name || "") || /^PDF CONTENT/i.test(item.text || "")));
     const attachedImages = files.filter(item => item.kind === "image");
-    const printLayoutIntent = attachedImages.length === 1 && /\\b(print|printout|printing|paper|page|margin|margins)\\b/i.test(message) && /\\b(center|centre|middle|side|margin|\\d+\\s*cm)\\b/i.test(message);
+    const printLayoutIntent = attachedImages.length === 1 && /\b(print|printout|printing|paper|page|margin|margins)\b/i.test(message) && /\b(center|centre|middle|side|margin|\d+\s*cm)\b/i.test(message);
     if (options.webSearch && !files.length) {
       const urlMatch = message.match(/https?:\/\/[^\s<>"']+/i);
       const pageUrl = urlMatch ? urlMatch[0].replace(/[),.!?]+$/, "") : "";
