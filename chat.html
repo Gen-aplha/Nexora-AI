@@ -3539,8 +3539,11 @@ async function signInWithGoogle(){
 document.getElementById("googleSignInBtn").addEventListener("click",signInWithGoogle);
 async function postBackend(payload) {
   let response;
+  const targetApi = payload && payload.action === "analyze_image"
+    ? "https://nexora-ai-vision.mayankhindubro.workers.dev"
+    : API_URL;
   try {
-    response = await fetch(API_URL, {
+    response = await fetch(targetApi, {
       method:"POST",
       headers:{"Content-Type":"application/json",...(supabaseSession?.access_token?{"Authorization":"Bearer "+supabaseSession.access_token}:{})},
       body:JSON.stringify(payload)
