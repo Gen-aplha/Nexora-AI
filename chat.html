@@ -1427,6 +1427,45 @@ body[data-theme="dark"] .library-note{color:#a7abc2!important;border-color:#3438
 .nx-rich-card-desc{font-size:11px;line-height:1.45;color:var(--muted);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .nx-rich-card-domain{font-size:10px;color:#9b83ee;overflow-wrap:anywhere}
 </style>
+<style id="nexora-chat-clarity-v2">
+/* Readability pass: consistent contrast, stronger hierarchy and calmer spacing. */
+body[data-theme="light"] .chat .bot .bubble,
+body:not([data-theme="dark"]) .chat .bot .bubble{
+  color:#252532!important;
+  font-size:16px!important;
+  font-weight:450!important;
+  line-height:1.78!important;
+  letter-spacing:.005em!important;
+  -webkit-font-smoothing:antialiased;
+}
+body[data-theme="light"] .chat .bot .bubble p,
+body:not([data-theme="dark"]) .chat .bot .bubble p{margin:0 0 1em!important;line-height:1.78!important}
+body[data-theme="light"] .chat .bot .bubble p:last-child,
+body:not([data-theme="dark"]) .chat .bot .bubble p:last-child{margin-bottom:0!important}
+.chat .bot .bubble strong,.chat .bot .bubble b{font-weight:750!important;color:inherit!important}
+.chat .bot .bubble h1,.chat .bot .bubble h2,.chat .bot .bubble h3{
+  font-weight:760!important;line-height:1.3!important;letter-spacing:-.025em!important;
+  margin:1.15em 0 .5em!important;color:inherit!important
+}
+.chat .bot .bubble h1{font-size:1.5em!important}
+.chat .bot .bubble h2{font-size:1.28em!important}
+.chat .bot .bubble h3{font-size:1.12em!important}
+.chat .bot .bubble ul,.chat .bot .bubble ol{padding-left:1.55em!important;margin:.55em 0 1em!important}
+.chat .bot .bubble li{padding-left:.12em;margin:.38em 0!important;line-height:1.72!important}
+.chat .bot .bubble blockquote{padding:.65em 1em!important;border-left:3px solid #8b6cf0!important;background:rgba(139,108,240,.07)!important;border-radius:0 9px 9px 0!important}
+.chat .bot .bubble pre{font-size:13px!important;line-height:1.6!important}
+.chat .bot .bubble a{font-weight:650!important;text-underline-offset:3px}
+.chat .user .bubble{font-size:15px!important;line-height:1.6!important;font-weight:500!important}
+@media(max-width:680px){
+  body[data-theme="light"] .chat .bot .bubble,
+  body:not([data-theme="dark"]) .chat .bot .bubble{font-size:15.5px!important;line-height:1.75!important}
+  .chat .message-row{gap:9px!important}
+  .chat .bot .bubble-wrap{max-width:calc(100% - 38px)!important}
+}
+@media(prefers-reduced-motion:reduce){
+  .chat *{scroll-behavior:auto!important;animation:none!important;transition:none!important}
+}
+</style>
 </head>
 <body data-theme="light">
 <div class="nexora-startup" id="nexoraStartup" aria-label="NEXORA AI starting" role="status">
@@ -3590,23 +3629,23 @@ async function streamBackend(payload, onChunk) {
   const decoder = new TextDecoder();
   let buffer = "";
   let fullText = "";
-  // Batch rapid token updates to one visual refresh per animation frame.
-  // This avoids repeatedly forcing layout on slower Android devices.
+  // Throttle live text painting to 12 updates/second on mobile.
+  // Network chunks are still read immediately; only visual updates are batched.
   let pendingChunkText = "";
-  let chunkFrame = 0;
+  let chunkTimer = 0;
   function publishChunk(value, immediate = false) {
     pendingChunkText = value;
     if (immediate) {
-      if (chunkFrame) cancelAnimationFrame(chunkFrame);
-      chunkFrame = 0;
+      if (chunkTimer) clearTimeout(chunkTimer);
+      chunkTimer = 0;
       if (typeof onChunk === "function") onChunk(pendingChunkText);
       return;
     }
-    if (!chunkFrame && typeof onChunk === "function") {
-      chunkFrame = requestAnimationFrame(() => {
-        chunkFrame = 0;
+    if (!chunkTimer && typeof onChunk === "function") {
+      chunkTimer = setTimeout(() => {
+        chunkTimer = 0;
         onChunk(pendingChunkText);
-      });
+      }, 80);
     }
   }
   function consumeEvent(eventText) {
@@ -3639,8 +3678,8 @@ async function streamBackend(payload, onChunk) {
     buffer += decoder.decode();
     if (buffer.trim()) consumeEvent(buffer);
   } finally {
-    if (chunkFrame) cancelAnimationFrame(chunkFrame);
-    chunkFrame = 0;
+    if (chunkTimer) clearTimeout(chunkTimer);
+    chunkTimer = 0;
     reader.releaseLock();
   }
   // Always deliver the complete final text, even if the last animation frame
