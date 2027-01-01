@@ -3590,6 +3590,25 @@ async function streamBackend(payload, onChunk) {
   const decoder = new TextDecoder();
   let buffer = "";
   let fullText = "";
+  // Batch rapid token updates to one visual refresh per animation frame.
+  // This avoids repeatedly forcing layout on slower Android devices.
+  let pendingChunkText = "";
+  let chunkFrame = 0;
+  function publishChunk(value, immediate = false) {
+    pendingChunkText = value;
+    if (immediate) {
+      if (chunkFrame) cancelAnimationFrame(chunkFrame);
+      chunkFrame = 0;
+      if (typeof onChunk === "function") onChunk(pendingChunkText);
+      return;
+    }
+    if (!chunkFrame && typeof onChunk === "function") {
+      chunkFrame = requestAnimationFrame(() => {
+        chunkFrame = 0;
+        onChunk(pendingChunkText);
+      });
+    }
+  }
   function consumeEvent(eventText) {
     for (const line of eventText.split(/\r?\n/)) {
       if (!line.startsWith("data:")) continue;
@@ -3604,7 +3623,7 @@ async function streamBackend(payload, onChunk) {
         : typeof item.result?.response === "string" ? item.result.response : "";
       if (piece) {
         fullText += piece;
-        onChunk(fullText);
+        publishChunk(fullText);
       }
     }
   }
@@ -3620,8 +3639,13 @@ async function streamBackend(payload, onChunk) {
     buffer += decoder.decode();
     if (buffer.trim()) consumeEvent(buffer);
   } finally {
+    if (chunkFrame) cancelAnimationFrame(chunkFrame);
+    chunkFrame = 0;
     reader.releaseLock();
   }
+  // Always deliver the complete final text, even if the last animation frame
+  // was delayed or the browser was briefly in the background.
+  if (fullText && typeof onChunk === "function") publishChunk(fullText, true);
   if (!fullText.trim()) throw new Error("The streaming service returned an empty response. Please try again.");
   return fullText;
 }
@@ -4781,7 +4805,35 @@ renderHistory();
    openPanel("Code Playground","Build and preview small web projects",wrap);
    const editor=wrap.querySelector("#nexoraCodeInput"),frame=wrap.querySelector("#nexoraCodePreview");
    editor.value=localStorage.getItem("nexora_playground_code_v1")||`<!doctype html>\n<html><head><style>body{font-family:system-ui;padding:24px;background:#111;color:white}h1{color:#a78bfa}
-</style></head><body><h1>Hello NEXORA AI!</h1><p>Your preview is ready.</p></body></html>`;
+</style>
+<style id="nexora-chat-clarity-performance">
+/* Clearer, stronger message typography */
+.chat{scroll-behavior:auto!important}
+.bubble{font-size:15.5px;line-height:1.78;letter-spacing:0!important;text-rendering:optimizeLegibility}
+.bot .bubble{font-weight:450}
+.bubble p{line-height:1.78;margin:.62em 0}
+.bubble h1,.bubble h2,.bubble h3{font-weight:750;letter-spacing:-.025em;line-height:1.32;color:inherit}
+.bubble h1{font-size:1.42em;margin:1.05em 0 .48em}
+.bubble h2{font-size:1.24em;margin:1em 0 .45em}
+.bubble h3{font-size:1.1em;margin:.9em 0 .4em}
+.bubble strong,.bubble b{font-weight:750;color:inherit}
+.bubble li{line-height:1.7;margin:.34em 0}
+.bubble ul,.bubble ol{padding-left:1.55em;margin:.65em 0}
+.bubble blockquote{font-weight:500}
+.bubble pre{font-size:13px;line-height:1.55;max-width:100%;overscroll-behavior-x:contain}
+.bubble table{display:block;max-width:100%;overflow-x:auto;border-collapse:collapse}
+.bubble a{font-weight:600;text-decoration-thickness:1px;text-underline-offset:2px}
+.message-row{animation:none!important}
+.typing i{animation-duration:1.25s}
+@media(max-width:680px){
+ .bubble{font-size:15px;line-height:1.75}
+ .bot .bubble{padding:10px 11px}
+ .bubble p{line-height:1.75}
+ .message-row{margin-bottom:19px}
+}
+@media(prefers-reduced-motion:reduce){.typing i{animation:none!important}}
+</style>
+</head><body><h1>Hello NEXORA AI!</h1><p>Your preview is ready.</p></body></html>`;
    const run=()=>{frame.srcdoc=editor.value;notify("Code preview opened","The playground preview was run locally.");};
    wrap.querySelector("#nexoraCodeRun").addEventListener("click",run);
    wrap.querySelector("#nexoraCodeSave").addEventListener("click",()=>{localStorage.setItem("nexora_playground_code_v1",editor.value);notify("Playground code saved","Saved in this browser.");if(typeof showToast==="function")showToast("Code saved on this device.");});
